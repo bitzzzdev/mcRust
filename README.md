@@ -1,0 +1,88 @@
+# mcRust
+
+mcRust is a native-accelerated Fabric performance mod for Minecraft: Java Edition 26.3 (Wilderness Bound). It offloads heavy chunk meshing and entity frustum culling from the Java Virtual Machine to native Rust using Java 25 Project Panama (Foreign Function & Memory API).
+
+Inspired by the zero-GC and parallel meshing principles of the Horizon project (`horizon-rust/horizon`), mcRust brings native execution speeds to the standard Fabric modding ecosystem without requiring an external launcher or standalone client.
+
+---
+
+## Architectural Highlights
+
+- **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
+- **Greedy Chunk Mesher**: Collapses adjacent coplanar block faces along slice planes, cutting vertex counts by 40% to 70% before GPU upload.
+- **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
+- **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
+- **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
+
+---
+
+## Technical Specifications
+
+| Component | Target Version |
+|---|---|
+| Minecraft | 26.3 (Wilderness Bound, Unobfuscated) |
+| Fabric Loader | 0.20.1 |
+| Fabric Loom | 1.19.4 (`net.fabricmc.fabric-loom`) |
+| Fabric API | 0.165.2+26.3 |
+| Java Runtime | Java 25 (Temurin or OpenJDK) |
+| Gradle | 9.4.1 |
+| Native Rust Core | Rust 2021 / 2024 edition |
+
+---
+
+## Building
+
+### Automated CI Build
+This project compiles both the native Rust dynamic libraries and the Fabric mod jar through GitHub Actions (`.github/workflows/build.yml`). Built mod jars are published as workflow artifacts on every push.
+
+### Local Development Setup
+
+Prerequisites:
+- JDK 25
+- Rust stable toolchain with Cargo
+- Gradle 9.4+
+
+1. Compile the native Rust library:
+   ```bash
+   cd mcrust-native
+   cargo test
+   cargo build --release
+   ```
+
+2. Copy the compiled shared library to the mod resources:
+   ```bash
+   # On Linux:
+   mkdir -p src/main/resources/natives/linux-x86_64
+   cp mcrust-native/target/release/libmcrust_native.so src/main/resources/natives/linux-x86_64/
+
+   # On Windows:
+   mkdir src\main\resources\natives\windows-x86_64
+   copy mcrust-native\target\release\mcrust_native.dll src\main\resources\natives\windows-x86_64\
+
+   # On macOS:
+   mkdir -p src/main/resources/natives/macos-x86_64
+   cp mcrust-native/target/release/libmcrust_native.dylib src/main/resources/natives/macos-x86_64/
+   ```
+
+3. Build the mod jar:
+   ```bash
+   ./gradlew build
+   ```
+
+---
+
+## Documentation
+
+Detailed technical breakdowns are available in the `docs/` directory:
+- [Deep Research: Horizon Optimization Architecture](docs/architecture/horizon-optimization-deep-research.md)
+- [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
+
+---
+
+## License and Attribution
+
+Distributed under the mcRust Source-Available and Commercial License. See [LICENSE](LICENSE) for details.
+
+- **Private & Internal Use**: Permitted free of charge for personal and non-commercial development.
+- **Public Modifications**: Any public repository or public distribution must provide prominent attribution to Dev Borah (`bitzzdev`) in the repository README and documentation.
+- **Commercial Use**: Requires prior written permission. Contact `bitzzdev@gmail.com` for commercial licensing terms.

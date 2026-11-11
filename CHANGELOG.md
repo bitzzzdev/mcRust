@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Native Rust engine crate (`mcrust-native`) with mimalloc allocator, SIMD greedy chunk mesher, and batched AABB frustum culling.
+- Project Panama Foreign Function & Memory (FFM) bridge targeting Java 25 and Minecraft 26.3 Wilderness Bound.
+- Dynamic native library unpacker and loader with automatic operating system and CPU architecture detection.
+- Unobfuscated Fabric 26.3 configuration using Loom 1.19.4 and Fabric Loader 0.20.1.
+- Mixin integration hooks for `SectionCompiler` and `Frustum`.
+- GitHub Actions CI workflow compiling Rust native binaries and Fabric Loom mod jars.
+- Technical deep research documenting Horizon optimization mechanics and mcRust native architecture.
+- Source-available and commercial licensing terms with public attribution requirements.
