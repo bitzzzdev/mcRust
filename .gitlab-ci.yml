@@ -1,0 +1,50 @@
+stages:
+  - test-native
+  - build-native
+  - build-mod
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true"
+
+test-native:
+  stage: test-native
+  image: rust:latest
+  script:
+    - cd mcrust-native
+    - cargo test --verbose
+
+build-native:
+  stage: build-native
+  image: rust:latest
+  script:
+    - cd mcrust-native
+    - cargo build --release
+    - cd ..
+    - mkdir -p src/main/resources/natives/linux-x86_64
+    - cp mcrust-native/target/release/libmcrust_native.so src/main/resources/natives/linux-x86_64/
+  artifacts:
+    name: mcrust-native-linux-x86_64
+    paths:
+      - src/main/resources/natives/linux-x86_64/libmcrust_native.so
+      - mcrust-native/target/release/libmcrust_native.so
+    expire_in: 1 week
+
+build-mod:
+  stage: build-mod
+  image: eclipse-temurin:25-jdk
+  dependencies:
+    - build-native
+  before_script:
+    - apt-get update && apt-get install -y wget unzip
+    - wget -q https://services.gradle.org/distributions/gradle-9.8.1-bin.zip
+    - unzip -q gradle-9.8.1-bin.zip -d /opt
+    - export PATH=/opt/gradle-9.8.1/bin:$PATH
+    - gradle wrapper --gradle-version 9.8.1
+    - chmod +x ./gradlew
+  script:
+    - ./gradlew build --no-daemon
+  artifacts:
+    name: mcRust-mod-jar
+    paths:
+      - build/libs/*.jar
+    expire_in: 1 week

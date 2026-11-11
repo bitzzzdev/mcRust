@@ -11,8 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native Rust engine crate (`mcrust-native`) with mimalloc allocator, SIMD greedy chunk mesher, and batched AABB frustum culling.
 - Project Panama Foreign Function & Memory (FFM) bridge targeting Java 25 and Minecraft 26.3 Wilderness Bound.
 - Dynamic native library unpacker and loader with automatic operating system and CPU architecture detection.
-- Unobfuscated Fabric 26.3 configuration using Loom 1.19.4 and Fabric Loader 0.20.1.
+- Bundled pre-compiled Linux x86_64 native library (`libmcrust_native.so`) in mod resources.
+- Automated JUnit 5 integration test suite covering Panama FFM linkage, chunk meshing, and frustum culling.
+- GitLab CI/CD pipeline configuration (`.gitlab-ci.yml`) for multi-stage native and mod builds.
+- Unobfuscated Fabric 26.3 configuration using Loom 1.19.4, Gradle 9.8.1, and Fabric Loader 0.20.1.
 - Mixin integration hooks for `SectionCompiler` and `Frustum`.
 - GitHub Actions CI workflow compiling Rust native binaries and Fabric Loom mod jars.
 - Technical deep research documenting Horizon optimization mechanics and mcRust native architecture.
 - Source-available and commercial licensing terms with public attribution requirements.
+
+### Fixed
+- Panama FFM downcall handle return type alignment for `mcrust_init` in `NativeBridge`.
+- Upgraded Gradle distribution from 9.4.1 to 9.8.1 to satisfy Loom 1.19.4 requirements.

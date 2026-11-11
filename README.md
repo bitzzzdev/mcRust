@@ -25,15 +25,15 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 | Fabric Loom | 1.19.4 (`net.fabricmc.fabric-loom`) |
 | Fabric API | 0.165.2+26.3 |
 | Java Runtime | Java 25 (Temurin or OpenJDK) |
-| Gradle | 9.4.1 |
+| Gradle | 9.8.1 (required by Loom 1.19.4) |
 | Native Rust Core | Rust 2021 / 2024 edition |
 
 ---
 
 ## Building
 
-### Automated CI Build
-This project compiles both the native Rust dynamic libraries and the Fabric mod jar through GitHub Actions (`.github/workflows/build.yml`). Built mod jars are published as workflow artifacts on every push.
+### Automated CI/CD Pipelines
+This project supports automated builds via GitHub Actions (`.github/workflows/build.yml`) and GitLab CI/CD (`.gitlab-ci.yml`). The pipelines test native Rust crates, stage compiled `.so` binaries, and compile the final Fabric mod jar. Built artifacts are published on every push.
 
 ### Local Development Setup
 

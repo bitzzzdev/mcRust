@@ -28,7 +28,12 @@ public class NativeBridge {
 
         try {
             Linker linker = Linker.nativeLinker();
-            SymbolLookup lookup = SymbolLookup.loaderLookup();
+            SymbolLookup lookup;
+            if (NativeLoader.getLoadedLibraryPath() != null) {
+                lookup = SymbolLookup.libraryLookup(NativeLoader.getLoadedLibraryPath().toPath(), java.lang.foreign.Arena.global());
+            } else {
+                lookup = SymbolLookup.loaderLookup();
+            }
 
             Optional<MemorySegment> getVersionSym = lookup.find("mcrust_get_version");
             Optional<MemorySegment> initSym = lookup.find("mcrust_init");
@@ -47,7 +52,7 @@ public class NativeBridge {
                             initSym.get(),
                             FunctionDescriptor.of(ValueLayout.JAVA_INT)
                     );
-                    handleInit.invokeExact();
+                    int initRes = (int) handleInit.invokeExact();
                 }
 
                 handleMeshChunkSection = linker.downcallHandle(
