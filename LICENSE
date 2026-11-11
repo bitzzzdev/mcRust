@@ -1,0 +1,50 @@
+mcRust Source-Available and Commercial License
+Version 1.0, November 2026
+
+Copyright (c) 2026 Dev Borah (bitzzdev@gmail.com). All rights reserved.
+
+1. GRANT OF PRIVATE USE AND MODIFICATION
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to run,
+study, and modify the Software for private, personal, educational, or internal
+non-commercial purposes, subject to the conditions set forth herein.
+
+2. PUBLIC REPOSITORIES AND REDISTRIBUTION WITH MODIFICATIONS
+You may publish, host, or distribute a public repository, fork, or publicly
+accessible build of the Software, with or without modifications, provided that
+the following conditions are met:
+(a) Prominent attribution and credit are clearly displayed in the root README
+    of the repository, on any associated public website, and within any user
+    interface displaying credits, stating:
+    "Based on mcRust by Dev Borah (https://github.com/bitzzdev/mcRust)"
+(b) This license notice, including the copyright notice and this permission
+    notice, must be retained and included in all copies or substantial portions
+    of the Software.
+
+3. COMMERCIAL USE RESTRICTION
+Any commercial use, commercial distribution, or monetized deployment of the
+Software is strictly prohibited without prior written permission from the
+copyright holder (Dev Borah).
+
+Commercial use includes, but is not limited to:
+(a) Deploying the Software on commercial, monetized, or pay-to-play Minecraft
+    servers or server networks.
+(b) Bundling the Software into a paid client, launcher, or commercial modpack.
+(c) Redistributing the Software or derivatives as proprietary, closed-source,
+    or fee-based software.
+(d) Using the Software or its native optimization libraries to provide a paid
+    service or commercial product.
+
+The copyright holder reserves the right to charge a one-time licensing fee,
+a periodic (recurring) subscription fee, or royalty terms for commercial
+permission. To request commercial authorization, contact:
+bitzzdev@gmail.com
+
+4. NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
