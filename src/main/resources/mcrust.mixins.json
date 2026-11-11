@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.bitzz.mcrust.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "FrustumIntersectionMixin",
+    "SectionCompilerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "mcrust",
+  "version": "${version}",
+  "name": "mcRust",
+  "description": "Native Rust optimization engine for Minecraft: Java Edition 26.3 using Project Panama FFM.",
+  "authors": [
+    "Dev Borah"
+  ],
+  "contact": {
+    "sources": "https://github.com/bitzzdev/mcRust",
+    "email": "bitzzdev@gmail.com"
+  },
+  "license": "Custom",
+  "icon": "assets/mcrust/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.bitzz.mcrust.McRust"
+    ]
+  },
+  "mixins": [
+    "mcrust.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

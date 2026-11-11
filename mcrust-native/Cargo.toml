@@ -1,0 +1,22 @@
+[package]
+name = "mcrust-native"
+version = "0.1.0"
+edition = "2021"
+authors = ["Dev Borah <bitzzdev@gmail.com>"]
+description = "High-performance native Rust core for mcRust Minecraft 26.3 optimization mod"
+license-file = "../LICENSE"
+
+[lib]
+name = "mcrust_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# mimalloc for thread-local, low-fragmentation memory allocation
+mimalloc = { version = "0.1", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

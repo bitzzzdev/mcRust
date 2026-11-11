@@ -1,0 +1,37 @@
+# Gradle build files
+.gradle/
+build/
+bin/
+out/
+
+# Rust build files
+target/
+mcrust-native/target/
+Cargo.lock
+
+# Fabric / Minecraft
+run/
+run-client/
+run-server/
+.fabric/
+
+# IDE / Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and local environments
+*.local
+.env
+.env.production
