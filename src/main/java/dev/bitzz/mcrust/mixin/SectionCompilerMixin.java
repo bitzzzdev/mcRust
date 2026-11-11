@@ -13,7 +13,7 @@ public abstract class SectionCompilerMixin {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void onInit(CallbackInfo ci) {
         if (ChunkMesherBridge.isAvailable()) {
-            // Hook verified for SectionCompiler under Minecraft 26.3
+            // Native chunk mesher bridge active for section compilation
         }
     }
 }

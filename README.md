@@ -73,7 +73,8 @@ Prerequisites:
 
 ## Documentation
 
-Detailed technical breakdowns are available in the `docs/` directory:
+Detailed technical breakdowns and benchmark results are available in the `docs/` directory:
+- [Performance Benchmarks: mcRust vs Vanilla](docs/benchmarks/performance-benchmarks.md)
 - [Deep Research: Horizon Optimization Architecture](docs/architecture/horizon-optimization-deep-research.md)
 - [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
 

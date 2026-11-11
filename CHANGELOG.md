@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dynamic native library unpacker and loader with automatic operating system and CPU architecture detection.
 - Bundled pre-compiled Linux x86_64 native library (`libmcrust_native.so`) in mod resources.
 - Automated JUnit 5 integration test suite covering Panama FFM linkage, chunk meshing, and frustum culling.
+- Automated performance benchmark suite (`BenchmarkRunner`) measuring downcall latency, mesher throughput, and culling speed.
+- Empirical performance benchmark documentation (`docs/benchmarks/performance-benchmarks.md`).
+- Optimized `FrustumIntersectionMixin` with matrix plane extraction and fast-reject p-vertex bounding box tests.
 - GitLab CI/CD pipeline configuration (`.gitlab-ci.yml`) for multi-stage native and mod builds.
 - Unobfuscated Fabric 26.3 configuration using Loom 1.19.4, Gradle 9.8.1, and Fabric Loader 0.20.1.
 - Mixin integration hooks for `SectionCompiler` and `Frustum`.
@@ -21,5 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Source-available and commercial licensing terms with public attribution requirements.
 
 ### Fixed
+- Replaced unbounded thread-local Arena allocation with scoped `Arena.ofConfined()` in `ChunkMesherBridge` to prevent off-heap memory accumulation.
 - Panama FFM downcall handle return type alignment for `mcrust_init` in `NativeBridge`.
 - Upgraded Gradle distribution from 9.4.1 to 9.8.1 to satisfy Loom 1.19.4 requirements.
