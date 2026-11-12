@@ -21,22 +21,14 @@ public class FrustumCullingBridge {
 
         int count = boxes.length / 6;
         try (Arena arena = Arena.ofConfined()) {
+            // Plane and box layouts already match the native ABI (four floats
+            // per plane, six floats per box), so bulk copies replace the
+            // per-float writes of the previous implementation.
             MemorySegment planesSeg = arena.allocate(6 * PLANE_SIZE_BYTES);
-            for (int i = 0; i < 6; i++) {
-                long offset = (long) i * PLANE_SIZE_BYTES;
-                planesSeg.set(ValueLayout.JAVA_FLOAT, offset, planes[i * 4]);
-                planesSeg.set(ValueLayout.JAVA_FLOAT, offset + 4, planes[i * 4 + 1]);
-                planesSeg.set(ValueLayout.JAVA_FLOAT, offset + 8, planes[i * 4 + 2]);
-                planesSeg.set(ValueLayout.JAVA_FLOAT, offset + 12, planes[i * 4 + 3]);
-            }
+            MemorySegment.copy(planes, 0, planesSeg, ValueLayout.JAVA_FLOAT, 0, 6 * 4);
 
             MemorySegment boxesSeg = arena.allocate((long) count * AABB_SIZE_BYTES);
-            for (int i = 0; i < count; i++) {
-                long offset = (long) i * AABB_SIZE_BYTES;
-                for (int j = 0; j < 6; j++) {
-                    boxesSeg.set(ValueLayout.JAVA_FLOAT, offset + ((long) j * 4), boxes[i * 6 + j]);
-                }
-            }
+            MemorySegment.copy(boxes, 0, boxesSeg, ValueLayout.JAVA_FLOAT, 0, boxes.length);
 
             int visLen = (count + 7) / 8;
             MemorySegment visSeg = arena.allocate(visLen);

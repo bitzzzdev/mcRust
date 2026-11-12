@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Native batched entity culling pre-pass wired into the Minecraft 26.3 entity extraction loop: all renderable entity culling boxes are tested in one native SIMD batch call per frame instead of one scalar test per entity.
+- `LevelExtractorMixin` and `EntityRendererInvoker` mixins that replicate the exact vanilla culling box and partial tick per entity, so a native "outside" verdict can only skip work vanilla would also reject.
+- Integration design documentation in `docs/architecture/native-entity-culling.md`.
 - Native Rust engine crate (`mcrust-native`) with mimalloc allocator, SIMD greedy chunk mesher, and batched AABB frustum culling.
 - Project Panama Foreign Function & Memory (FFM) bridge targeting Java 25 and Minecraft 26.3 Wilderness Bound.
 - Dynamic native library unpacker and loader with automatic operating system and CPU architecture detection.
@@ -24,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Source-available and commercial licensing terms with public attribution requirements.
 
 ### Fixed
+- Client-only mixins now live in the `client` section of `mcrust.mixins.json`, so installing the mod on a dedicated server no longer attempts to load client rendering classes.
+- The frustum plane cache refreshes when vanilla `Frustum.set(Frustum)` swaps in another frustum's matrix, preventing stale-plane culling verdicts after frustum reuse.
+- `FrustumCullingBridge` copies plane and box arrays to native memory with bulk `MemorySegment.copy` instead of per-float writes.
 - Replaced unbounded thread-local Arena allocation with scoped `Arena.ofConfined()` in `ChunkMesherBridge` to prevent off-heap memory accumulation.
 - Panama FFM downcall handle return type alignment for `mcrust_init` in `NativeBridge`.
 - Upgraded Gradle distribution from 9.4.1 to 9.8.1 to satisfy Loom 1.19.4 requirements.

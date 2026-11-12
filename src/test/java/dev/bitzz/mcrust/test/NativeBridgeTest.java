@@ -58,4 +58,38 @@ public class NativeBridgeTest {
         assertEquals(1, visible, "Only 1 box should be visible inside frustum");
         assertEquals(1, visibility[0] & 1, "First box bit must be set to 1");
     }
+
+    @Test
+    public void testFrustumCullingBatchMultiByteBitmap() {
+        float[] planes = new float[24];
+        planes[0] = 1.0f; planes[3] = 10.0f;
+        planes[4] = -1.0f; planes[7] = 10.0f;
+        planes[9] = 1.0f; planes[11] = 10.0f;
+        planes[13] = -1.0f; planes[15] = 10.0f;
+        planes[18] = 1.0f; planes[19] = 10.0f;
+        planes[22] = -1.0f; planes[23] = 10.0f;
+
+        // 12 boxes: even indices inside the frustum, odd indices outside it.
+        // Spans two bitmap bytes so bit indexing across byte boundaries is
+        // exercised end to end through the Panama FFM bridge.
+        float[] boxes = new float[12 * 6];
+        for (int i = 0; i < 12; i++) {
+            boolean inside = (i % 2) == 0;
+            float base = inside ? -1.0f : 20.0f;
+            int off = i * 6;
+            boxes[off] = base;
+            boxes[off + 1] = base;
+            boxes[off + 2] = base;
+            boxes[off + 3] = base + 2.0f;
+            boxes[off + 4] = base + 2.0f;
+            boxes[off + 5] = base + 2.0f;
+        }
+        byte[] visibility = new byte[2];
+        int visible = FrustumCullingBridge.cullAabbs(planes, boxes, visibility);
+        assertEquals(6, visible, "Only the six inside boxes should be visible");
+        for (int i = 0; i < 12; i++) {
+            int bit = (visibility[i >> 3] >> (i & 7)) & 1;
+            assertEquals(i % 2 == 0 ? 1 : 0, bit, "Bit for box index " + i + " must match expected visibility");
+        }
+    }
 }

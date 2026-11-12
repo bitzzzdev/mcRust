@@ -1,6 +1,7 @@
 package dev.bitzz.mcrust.mixin;
 
 import dev.bitzz.mcrust.nativebridge.NativeBridge;
+import dev.bitzz.mcrust.optimization.McRustFrustumPlanes;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Frustum.class)
-public abstract class FrustumIntersectionMixin {
+public abstract class FrustumIntersectionMixin implements McRustFrustumPlanes {
 
     @Shadow
     private double camX;
@@ -42,6 +43,11 @@ public abstract class FrustumIntersectionMixin {
 
     @Inject(method = "calculateFrustum(Lorg/joml/Matrix4fc;Lorg/joml/Matrix4f;)V", at = @At("RETURN"))
     private void onCalculateFrustum(Matrix4fc projection, Matrix4f view, CallbackInfo ci) {
+        mcRust$extractPlanes();
+    }
+
+    @Inject(method = "set(Lnet/minecraft/client/renderer/culling/Frustum;)V", at = @At("RETURN"))
+    private void onSet(Frustum other, CallbackInfo ci) {
         mcRust$extractPlanes();
     }
 
@@ -85,6 +91,16 @@ public abstract class FrustumIntersectionMixin {
             this.mcRust$planes[offset + 2] = z * invLen;
             this.mcRust$planes[offset + 3] = w * invLen;
         }
+    }
+
+    @Override
+    public boolean mcRust$hasValidPlanes() {
+        return this.mcRust$hasPlanes;
+    }
+
+    @Override
+    public float[] mcRust$getPlanes() {
+        return this.mcRust$planes;
     }
 
     @Inject(method = "isVisible(Lnet/minecraft/world/phys/AABB;)Z", at = @At("HEAD"), cancellable = true)

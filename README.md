@@ -11,6 +11,7 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 - **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
 - **Greedy Chunk Mesher**: Collapses adjacent coplanar block faces along slice planes, cutting vertex counts by 40% to 70% before GPU upload.
 - **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
+- **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
 
@@ -77,6 +78,7 @@ Detailed technical breakdowns and benchmark results are available in the `docs/`
 - [Performance Benchmarks: mcRust vs Vanilla](docs/benchmarks/performance-benchmarks.md)
 - [Deep Research: Horizon Optimization Architecture](docs/architecture/horizon-optimization-deep-research.md)
 - [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
+- [Native Batched Entity Culling Integration](docs/architecture/native-entity-culling.md)
 
 ---
 
