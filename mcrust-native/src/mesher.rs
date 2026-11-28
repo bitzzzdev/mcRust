@@ -160,32 +160,35 @@ fn emit_quad(
     let norm = dir as u8;
 
     // Emit 2 triangles (6 vertices) per quad
+    // Section coordinates are 0..=16, so widen to u16 before adding the face
+    // span (w/h) to avoid u8 overflow when meshing blocks at a section edge
+    // (x, y or z == 15). Casting back to u8 is safe since results stay <= 16.
     let (v0, v1, v2, v3) = match dir {
         Direction::Up | Direction::Down => (
-            (x, y, z),
-            (x + w, y, z),
-            (x + w, y, z + h),
-            (x, y, z + h),
+            (x as u16, y as u16, z as u16),
+            (x as u16 + w as u16, y as u16, z as u16),
+            (x as u16 + w as u16, y as u16, z as u16 + h as u16),
+            (x as u16, y as u16, z as u16 + h as u16),
         ),
         Direction::North | Direction::South => (
-            (x, y, z),
-            (x + w, y, z),
-            (x + w, y + h, z),
-            (x, y + h, z),
+            (x as u16, y as u16, z as u16),
+            (x as u16 + w as u16, y as u16, z as u16),
+            (x as u16 + w as u16, y as u16 + h as u16, z as u16),
+            (x as u16, y as u16 + h as u16, z as u16),
         ),
         Direction::West | Direction::East => (
-            (x, y, z),
-            (x, y, z + w),
-            (x, y + h, z + w),
-            (x, y + h, z),
+            (x as u16, y as u16, z as u16),
+            (x as u16, y as u16, z as u16 + w as u16),
+            (x as u16, y as u16 + h as u16, z as u16 + w as u16),
+            (x as u16, y as u16 + h as u16, z as u16),
         ),
     };
 
-    let push_v = |out: &mut [PackedVertex], c: &mut usize, pos: (u8, u8, u8), u: u16, v: u16| {
+    let push_v = |out: &mut [PackedVertex], c: &mut usize, pos: (u16, u16, u16), u: u16, v: u16| {
         out[*c] = PackedVertex {
-            x: pos.0,
-            y: pos.1,
-            z: pos.2,
+            x: pos.0 as u8,
+            y: pos.1 as u8,
+            z: pos.2 as u8,
             normal: norm,
             u,
             v,
@@ -230,5 +233,32 @@ mod tests {
         let count = mesh_chunk_section(&voxels, &mut vertices);
         // A single isolated block has 6 faces * 6 vertices = 36 vertices
         assert_eq!(count, 36);
+    }
+
+    #[test]
+    fn test_corner_block_mesh_no_overflow() {
+        // A block at the section corner (15, 15, 15) touches the max boundary
+        // on all three axes, so its east/up/south faces previously overflowed
+        // u8 arithmetic in emit_quad. Meshing must not panic and must emit 36
+        // vertices like any other isolated block.
+        let mut voxels = [0u8; SECTION_VOLUME];
+        voxels[get_voxel_index(15, 15, 15)] = 1;
+
+        let mut vertices = vec![
+            PackedVertex {
+                x: 0,
+                y: 0,
+                z: 0,
+                normal: 0,
+                u: 0,
+                v: 0,
+                block_id: 0,
+                light: 0,
+            };
+            64
+        ];
+
+        let count = mesh_chunk_section(&voxels, &mut vertices);
+        assert_eq!(count, 36, "Corner block must mesh all 6 faces without overflow");
     }
 }
