@@ -152,9 +152,11 @@ public class McRustClient implements ClientModInitializer {
                         writer.newLine();
                     }
                 }
-                client.player.sendSystemMessage(Component.literal(
-                        String.format(Locale.ROOT, "mcRust: benchmark finished, %d samples written to %s",
-                                lines.size() - 1, outFile)));
+                if (client.player != null) {
+                    client.player.sendSystemMessage(Component.literal(
+                            String.format(Locale.ROOT, "mcRust: benchmark finished, %d samples written to %s",
+                                    lines.size() - 1, outFile)));
+                }
             } catch (IOException e) {
                 if (client.player != null) {
                     client.player.sendSystemMessage(Component.literal("mcRust: failed to write benchmark CSV: " + e.getMessage()));
