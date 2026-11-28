@@ -39,6 +39,22 @@ fn get_voxel_index(x: usize, y: usize, z: usize) -> usize {
     y * 256 + z * 16 + x
 }
 
+/// SSE2-accelerated solid-block mask for one X row (16 contiguous blocks).
+/// Returns a u16 bitmask where bit `x` is set when voxel (x, y, z) is solid (non-zero).
+/// All x86_64 CPUs support SSE2, so this is always safe on the target platform.
+#[target_feature(enable = "sse2")]
+unsafe fn simd_solid_mask_row(voxels: &[u8; SECTION_VOLUME], y: usize, z: usize) -> u16 {
+    let base = get_voxel_index(0, y, z);
+    let ptr = voxels.as_ptr().add(base) as *const std::arch::x86_64::__m128i;
+    let vec = std::arch::x86_64::_mm_loadu_si128(ptr);
+    let zero = std::arch::x86_64::_mm_setzero_si128();
+    let cmp = std::arch::x86_64::_mm_cmpeq_epi8(vec, zero);
+    let mask = std::arch::x86_64::_mm_movemask_epi8(cmp);
+    // _mm_cmpeq_epi8 sets 0xFF where bytes are equal (air == 0), movemask extracts
+    // sign bits → bit set = air. Invert to get solid-block mask.
+    (!mask as u16) & 0xFFFF
+}
+
 pub fn mesh_chunk_section(
     voxels: &[u8; SECTION_VOLUME],
     leaf_mask: &LeafMask,
@@ -48,12 +64,18 @@ pub fn mesh_chunk_section(
 
     for y in 0..SECTION_SIZE {
         for z in 0..SECTION_SIZE {
-            for x in 0..SECTION_SIZE {
+            // One SSE2 load covers the entire X row (16 blocks = 16 bytes).
+            // Bitmask of solid blocks lets us skip air blocks in batches.
+            let solid_mask: u16 = unsafe { simd_solid_mask_row(voxels, y, z) };
+
+            let mut mask = solid_mask;
+            while mask != 0 {
+                let x = mask.trailing_zeros() as usize;
+                mask &= mask - 1; // clear lowest set bit
+
                 let idx = get_voxel_index(x, y, z);
                 let block = voxels[idx];
-                if block == 0 {
-                    continue;
-                }
+                // block is guaranteed non-zero (solid) from the mask.
 
                 // Leaf culling: a leaf block surrounded by non-air on all six
                 // sides emits no faces (every neighbour is solid), so skip it
@@ -329,5 +351,20 @@ mod tests {
         // full-section maximum, proving interior leaves were skipped.
         assert!(count > 0, "surface leaves touching air must emit faces");
         assert!(count < 36 * 4096, "interior leaves must be culled");
+    }
+
+    #[test]
+    fn test_simd_solid_mask_row() {
+        // Verify the SSE2 solid mask matches scalar inspection for a known row.
+        let mut voxels = [0u8; SECTION_VOLUME];
+        voxels[get_voxel_index(0, 5, 5)] = 1; // solid
+        voxels[get_voxel_index(1, 5, 5)] = 0; // air
+        voxels[get_voxel_index(2, 5, 5)] = 2; // solid
+        voxels[get_voxel_index(3, 5, 5)] = 3; // solid
+        // rest of row stays air (0)
+
+        let mask = unsafe { simd_solid_mask_row(&voxels, 5, 5) };
+        // Bits 0, 2, 3 set (solid blocks at x=0, 2, 3)
+        assert_eq!(mask, 0b1101, "SIMD solid mask must match scalar inspection");
     }
 }
