@@ -17,6 +17,13 @@ public class ChunkMesherBridge {
     /** Block ids known to be leaf blocks. Populated by the mod during initialization. */
     private static final Set<Byte> LEAF_BLOCK_IDS = new HashSet<>();
 
+    /** Persistent output segment reused across section meshing calls (Horizon-style vertex arena). */
+    private static final MemorySegment OUT_SEGMENT;
+
+    static {
+        OUT_SEGMENT = Arena.global().allocate((long) MAX_SECTION_VERTICES * VERTEX_STRIDE_BYTES);
+    }
+
     /** Register a block id as a leaf so the native mesher can cull faces between leaves. */
     public static void registerLeafBlockId(byte blockId) {
         LEAF_BLOCK_IDS.add(blockId);
@@ -60,13 +67,12 @@ public class ChunkMesherBridge {
             MemorySegment maskSegment = arena.allocate(LEAF_MASK_BYTES);
             MemorySegment.copy(leafMask, 0, maskSegment, ValueLayout.JAVA_BYTE, 0, LEAF_MASK_BYTES);
 
-            MemorySegment outSegment = arena.allocate(outVertices.length);
             int vertexCount = NativeBridge.meshChunkSection(
-                    inSegment, maskSegment, outSegment, outVertices.length / VERTEX_STRIDE_BYTES);
+                    inSegment, maskSegment, OUT_SEGMENT, outVertices.length / VERTEX_STRIDE_BYTES);
 
             if (vertexCount > 0) {
                 int bytesToCopy = Math.min(vertexCount * VERTEX_STRIDE_BYTES, outVertices.length);
-                MemorySegment.copy(outSegment, ValueLayout.JAVA_BYTE, 0, outVertices, 0, bytesToCopy);
+                MemorySegment.copy(OUT_SEGMENT, ValueLayout.JAVA_BYTE, 0, outVertices, 0, bytesToCopy);
             }
 
             return vertexCount;
