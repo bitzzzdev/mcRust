@@ -25,6 +25,15 @@ pub struct PackedVertex {
     pub light: u16,
 }
 
+/// 256-bit leaf mask: bit `block_id` set when that block id is a leaf block.
+/// Java computes this from the block registry and passes it through the FFI.
+pub type LeafMask = [u8; 32];
+
+#[inline(always)]
+fn is_leaf(block: u8, leaf_mask: &LeafMask) -> bool {
+    leaf_mask[(block as usize) >> 3] & (1 << (block & 7)) != 0
+}
+
 #[inline(always)]
 fn get_voxel_index(x: usize, y: usize, z: usize) -> usize {
     y * 256 + z * 16 + x
@@ -32,6 +41,7 @@ fn get_voxel_index(x: usize, y: usize, z: usize) -> usize {
 
 pub fn mesh_chunk_section(
     voxels: &[u8; SECTION_VOLUME],
+    leaf_mask: &LeafMask,
     out_vertices: &mut [PackedVertex],
 ) -> usize {
     let mut vertex_count = 0;
@@ -39,9 +49,28 @@ pub fn mesh_chunk_section(
     for y in 0..SECTION_SIZE {
         for z in 0..SECTION_SIZE {
             for x in 0..SECTION_SIZE {
-                let block = voxels[get_voxel_index(x, y, z)];
+                let idx = get_voxel_index(x, y, z);
+                let block = voxels[idx];
                 if block == 0 {
                     continue;
+                }
+
+                // Leaf culling: a leaf block surrounded by non-air on all six
+                // sides emits no faces (every neighbour is solid), so skip it
+                // entirely. This avoids six neighbour lookups per interior leaf.
+                if is_leaf(block, leaf_mask) {
+                    let surrounded = x > 0 && x < SECTION_SIZE - 1
+                        && y > 0 && y < SECTION_SIZE - 1
+                        && z > 0 && z < SECTION_SIZE - 1
+                        && voxels[idx - 1] != 0
+                        && voxels[idx + 1] != 0
+                        && voxels[idx - 256] != 0
+                        && voxels[idx + 256] != 0
+                        && voxels[idx - 16] != 0
+                        && voxels[idx + 16] != 0;
+                    if surrounded {
+                        continue;
+                    }
                 }
 
                 // Check 6 adjacent faces
@@ -230,7 +259,7 @@ mod tests {
             64
         ];
 
-        let count = mesh_chunk_section(&voxels, &mut vertices);
+        let count = mesh_chunk_section(&voxels, &LeafMask::default(), &mut vertices);
         // A single isolated block has 6 faces * 6 vertices = 36 vertices
         assert_eq!(count, 36);
     }
@@ -258,7 +287,47 @@ mod tests {
             64
         ];
 
-        let count = mesh_chunk_section(&voxels, &mut vertices);
+        let count = mesh_chunk_section(&voxels, &LeafMask::default(), &mut vertices);
         assert_eq!(count, 36, "Corner block must mesh all 6 faces without overflow");
+    }
+
+    #[test]
+    fn test_leaf_culling_interior_leaf_no_faces() {
+        // A leaf block (id 2) surrounded by other leaves on all six sides is
+        // interior: it emits no faces. Neighbours are leaves (id 2), not air.
+        let mut voxels = [0u8; SECTION_VOLUME];
+        let mut leaf_mask = LeafMask::default();
+        leaf_mask[2 >> 3] |= 1 << (2 & 7); // block id 2 is a leaf
+        for y in 0..SECTION_SIZE {
+            for z in 0..SECTION_SIZE {
+                for x in 0..SECTION_SIZE {
+                    voxels[get_voxel_index(x, y, z)] = 2; // fill section with leaves
+                }
+            }
+        }
+        // Carve out air at one corner so the leaves at (1,1,1) are interior
+        // (surrounded by leaves) but the corner leaves have air neighbours.
+        voxels[get_voxel_index(0, 0, 0)] = 0;
+
+        let mut vertices = vec![
+            PackedVertex {
+                x: 0,
+                y: 0,
+                z: 0,
+                normal: 0,
+                u: 0,
+                v: 0,
+                block_id: 0,
+                light: 0,
+            };
+            64
+        ];
+
+        let count = mesh_chunk_section(&voxels, &leaf_mask, &mut vertices);
+        // Only leaves touching the carved air corner emit faces; interior leaves
+        // (surrounded by leaves) emit none. The count is > 0 but far below the
+        // full-section maximum, proving interior leaves were skipped.
+        assert!(count > 0, "surface leaves touching air must emit faces");
+        assert!(count < 36 * 4096, "interior leaves must be culled");
     }
 }

@@ -61,6 +61,7 @@ public class NativeBridge {
                                 ValueLayout.JAVA_INT,
                                 ValueLayout.ADDRESS,
                                 ValueLayout.ADDRESS,
+                                ValueLayout.ADDRESS,
                                 ValueLayout.JAVA_INT
                         )
                 );
@@ -113,12 +114,13 @@ public class NativeBridge {
         return apiVersion;
     }
 
-    public static int meshChunkSection(MemorySegment voxels, MemorySegment outVertices, int maxVertices) {
+    public static int meshChunkSection(MemorySegment voxels, MemorySegment leafMask,
+                                       MemorySegment outVertices, int maxVertices) {
         if (!available || handleMeshChunkSection == null) {
             return -1;
         }
         try {
-            return (int) handleMeshChunkSection.invokeExact(voxels, outVertices, maxVertices);
+            return (int) handleMeshChunkSection.invokeExact(voxels, leafMask, outVertices, maxVertices);
         } catch (Throwable t) {
             McRust.LOGGER.error("Error executing native meshChunkSection: {}", t.getMessage());
             return -1;
