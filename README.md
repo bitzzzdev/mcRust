@@ -14,6 +14,7 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 - **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
+- **Repeatable FPS Benchmark**: `/mcrust fpstest` runs a controlled FPS test (fixed seed, fixed player path, per-tick samples) and writes `config/mcrust/fps-benchmark-<timestamp>.csv`, so results can be compared across configurations such as vanilla, modded, and Vulkan.
 
 ---
 
@@ -28,6 +29,20 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 | Java Runtime | Java 25 (Temurin or OpenJDK) |
 | Gradle | 9.8.1 (required by Loom 1.19.4) |
 | Native Rust Core | Rust 2021 / 2024 edition |
+
+---
+
+### Repeatable FPS benchmark (`/mcrust fpstest`)
+
+Run a controlled FPS test so you can compare mcRust against vanilla, other mods, or Vulkan:
+
+1. Create a world using seed `314159265` (the benchmark announces this seed on start).
+2. Stand where you want the benchmark to begin and run `/mcrust fpstest`.
+3. mcRust moves the player along one fixed path for 30 seconds while sampling FPS, wall-clock time, and coordinates every client tick.
+4. Results are written to `config/mcrust/fps-benchmark-<timestamp>.csv`.
+5. Run `/mcrust fpstest stop` to end a test early.
+
+Use the same seed and the same starting area for every configuration you compare, so the only variable is the setup under test.
 
 ---
 

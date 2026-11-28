@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `/mcrust fpstest` client command: repeatable FPS benchmark that announces a fixed seed, moves the player along one fixed path, samples FPS/timestamp/coordinates every client tick, and writes results to `config/mcrust/fps-benchmark-<timestamp>.csv` so results can be compared across configurations (vanilla, modded, Vulkan, etc.).
+- Client initializer (`McRustClient`) registering the `/mcrust fpstest` command and driving the per-tick benchmark loop via `ClientTickEvents.END_CLIENT_TICK`.
 - Native batched entity culling pre-pass wired into the Minecraft 26.3 entity extraction loop: all renderable entity culling boxes are tested in one native SIMD batch call per frame instead of one scalar test per entity.
 - `LevelExtractorMixin` and `EntityRendererInvoker` mixins that replicate the exact vanilla culling box and partial tick per entity, so a native "outside" verdict can only skip work vanilla would also reject.
 - Integration design documentation in `docs/architecture/native-entity-culling.md`.
