@@ -3,7 +3,7 @@ package dev.bitzz.mcrust.client;
 import com.mojang.brigadier.Command;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -51,10 +51,10 @@ public class McRustClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
-            dispatcher.register(ClientCommandManager.literal("mcrust")
-                    .then(ClientCommandManager.literal("fpstest")
+            dispatcher.register(ClientCommands.literal("mcrust")
+                    .then(ClientCommands.literal("fpstest")
                             .executes(context -> startBenchmark(context.getSource().getClient()))
-                            .then(ClientCommandManager.literal("stop")
+                            .then(ClientCommands.literal("stop")
                                     .executes(context -> stopBenchmark()))));
         });
 
@@ -119,7 +119,7 @@ public class McRustClient implements ClientModInitializer {
             }
 
             long timestampMs = System.currentTimeMillis();
-            int fps = client.getCurrentFps();
+            int fps = client.getFps();
             double x = player.getX();
             double y = player.getY();
             double z = player.getZ();
@@ -142,7 +142,7 @@ public class McRustClient implements ClientModInitializer {
             running = false;
 
             Minecraft client = Minecraft.getInstance();
-            Path outDir = client.gameDirectory.resolve("config").resolve("mcrust");
+            Path outDir = client.gameDirectory.toPath().resolve("config").resolve("mcrust");
             try {
                 Files.createDirectories(outDir);
                 Path outFile = outDir.resolve("fps-benchmark-" + startTimeMs + ".csv");
