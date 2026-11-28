@@ -9,9 +9,13 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 ## Architectural Highlights
 
 - **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
-- **Greedy Chunk Mesher**: Collapses adjacent coplanar block faces along slice planes, cutting vertex counts by 40% to 70% before GPU upload.
+- **Native Leaf Culling**: 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces. Adapted from Horizon's mesher leaf culling.
+- **Persistent Native Vertex Arena**: `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead. Adapted from Horizon's vertex arena.
+- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed via bitmask iteration, skipping air blocks in batches. Beyond-Horizon optimization.
 - **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
 - **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
+- **Client-Side Block Entity Idle Tick Skipping**: Mixin on `BlockEntity.tick()` cancels the tick when no player is within 64 blocks. Server-side behaviour (item transport, mob spawning) is unaffected. Adapted from Horizon's idle block entity optimisation.
+- **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas. Adapted from Horizon's particle optimisation.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
 - **Repeatable FPS Benchmark**: `/mcrust fpstest` runs a controlled FPS test (fixed seed, fixed player path, per-tick samples) and writes `config/mcrust/fps-benchmark-<timestamp>.csv`, so results can be compared across configurations such as vanilla, modded, and Vulkan.

@@ -28,7 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Technical deep research documenting Horizon optimization mechanics and mcRust native architecture.
 - Source-available and commercial licensing terms with public attribution requirements.
 
+### Performance
+- Native mesher leaf culling (adapted from Horizon): 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces.
+- Persistent native vertex arena (adapted from Horizon): `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead.
+- SSE2-accelerated solid-block detection (beyond Horizon): each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared with `_mm_cmpeq_epi8`; solid blocks processed via bitmask iteration, skipping air blocks in batches.
+- Client-side block entity idle tick skipping (adapted from Horizon): mixin on `BlockEntity.tick()` cancels the tick when no player is within 64 blocks; server-side behaviour unaffected (client environment only).
+- Client-side particle idle tick skipping (adapted from Horizon): mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas.
+
 ### Fixed
+- FPS benchmark crash when player disconnects mid-session: `BenchmarkSession.finish()` now guards `client.player != null` before sending the completion chat message.
+- FPS benchmark command compilation for Minecraft 26.3: `ClientCommands.literal` (not `ClientCommandManager`), `Minecraft.getFps()` (not `getCurrentFps()`), `gameDirectory.toPath().resolve()` (not `File.resolve()`).
 - Client-only mixins now live in the `client` section of `mcrust.mixins.json`, so installing the mod on a dedicated server no longer attempts to load client rendering classes.
 - The frustum plane cache refreshes when vanilla `Frustum.set(Frustum)` swaps in another frustum's matrix, preventing stale-plane culling verdicts after frustum reuse.
 - `FrustumCullingBridge` copies plane and box arrays to native memory with bulk `MemorySegment.copy` instead of per-float writes.
