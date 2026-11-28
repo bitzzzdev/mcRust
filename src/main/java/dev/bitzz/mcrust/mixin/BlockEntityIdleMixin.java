@@ -1,9 +1,10 @@
 package dev.bitzz.mcrust.mixin;
 
 import dev.bitzz.mcrust.McRust;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,6 +32,9 @@ public abstract class BlockEntityIdleMixin {
     @Shadow
     private net.minecraft.world.level.Level level;
 
+    @Shadow
+    private BlockPos pos;
+
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void mcRust$skipIdleTick(CallbackInfo ci) {
         if (level == null) {
@@ -47,9 +51,10 @@ public abstract class BlockEntityIdleMixin {
             return;
         }
 
-        double dx = getX() - player.getX();
-        double dy = getY() - player.getY();
-        double dz = getZ() - player.getZ();
+        // BlockPos is at the corner of the block; add 0.5 for the centre.
+        double dx = pos.getX() + 0.5 - player.getX();
+        double dy = pos.getY() + 0.5 - player.getY();
+        double dz = pos.getZ() + 0.5 - player.getZ();
         if (dx * dx + dy * dy + dz * dz > IDLE_DISTANCE_SQ) {
             ci.cancel();
         }
