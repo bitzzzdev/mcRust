@@ -9,7 +9,8 @@
     "SectionCompilerMixin",
     "LevelExtractorMixin",
     "EntityRendererInvoker",
-    "BlockEntityIdleMixin"
+    "BlockEntityIdleMixin",
+    "ParticleIdleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
