@@ -31,8 +31,8 @@ public class BenchmarkMod implements ClientModInitializer {
 
             benchmark.then(ClientCommands.literal("start")
                     .then(ClientCommands.literal("seconds")
-                            .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)))
-                    .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)));
+                            .executes(context -> startBenchmark(DEFAULT_DURATION_SECONDS)))
+                    .executes(context -> startBenchmark(DEFAULT_DURATION_SECONDS)));
             benchmark.then(ClientCommands.literal("stop")
                     .executes(context -> stopBenchmark()));
             benchmark.then(ClientCommands.literal("toggle")
