@@ -19,6 +19,7 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
 - **Repeatable FPS Benchmark**: `/mcrust fpstest` runs a controlled FPS test (fixed seed, fixed player path, per-tick samples) and writes `config/mcrust/fps-benchmark-<timestamp>.csv`, so results can be compared across configurations such as vanilla, modded, and Vulkan.
+- **Vanilla-Compatible Benchmark Datapack**: `datapacks/mcrust_benchmark/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement (+0.5 blocks/X per tick) with tick counting. Use it on vanilla Minecraft for cross-configuration FPS comparison; the mod's `/mcrust fpstest` adds FPS sampling and CSV export on top of the same controlled path.
 
 ---
 
@@ -47,6 +48,18 @@ Run a controlled FPS test so you can compare mcRust against vanilla, other mods,
 5. Run `/mcrust fpstest stop` to end a test early.
 
 Use the same seed and the same starting area for every configuration you compare, so the only variable is the setup under test.
+
+### Vanilla-Compatible Benchmark Datapack
+
+Run the same controlled path test on vanilla Minecraft (no mod required):
+
+1. Copy `datapacks/mcrust_benchmark/` into your world's `datapacks/` folder.
+2. Reload datapacks (`/reload`) or restart the world.
+3. Stand where you want the benchmark to begin and run `/function mcrust:benchmark_start`.
+4. The player moves +0.5 blocks along X each tick (same fixed path as `/mcrust fpstest`).
+5. Run `/function mcrust:benchmark_stop` to end and see the tick count.
+
+Compare results across vanilla, modded, and Vulkan configurations using the same world seed and starting area.
 
 ---
 
