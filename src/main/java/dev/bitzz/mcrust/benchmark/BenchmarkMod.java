@@ -4,7 +4,9 @@ import dev.bitzz.mcrust.nativebridge.NativeBridge;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.commands.CommandBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -48,27 +50,29 @@ public class BenchmarkMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
-            dispatcher.register(ClientCommands.literal("mcrust")
-                    .then(ClientCommands.literal("benchmark")
-                            .then(ClientCommands.literal("start")
-                                    .then(ClientCommands.literal("seconds")
-                                            .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS))))
-                                    .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)))
-                            .then(ClientCommands.literal("stop")
-                                    .executes(context -> stopBenchmark()))
-                            .then(ClientCommands.literal("toggle")
-                                    .then(ClientCommands.literal("native")
-                                            .executes(context -> toggleNative()))
-                                    .then(ClientCommands.literal("culling")
-                                            .executes(context -> toggleCulling()))
-                                    .then(ClientCommands.literal("meshing")
-                                            .executes(context -> toggleMeshing())))
-                            .then(ClientCommands.literal("status")
-                                    .executes(context -> showStatus()))));
-        });
+            ClientCommands.CommandBuilder<FabricClientCommandSource> mcrust = ClientCommands.literal("mcrust");
+            ClientCommands.CommandBuilder<FabricClientCommandSource> benchmark = mcrust.then(ClientCommands.literal("benchmark"));
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> recordFrame(client));
-    }
+            benchmark.then(ClientCommands.literal("start")
+                    .then(ClientCommands.literal("seconds")
+                            .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)))
+                    .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)));
+            benchmark.then(ClientCommands.literal("stop")
+                    .executes(context -> stopBenchmark()));
+            benchmark.then(ClientCommands.literal("toggle")
+                    .then(ClientCommands.literal("native")
+                            .executes(context -> toggleNative()))
+                    .then(ClientCommands.literal("culling")
+                            .executes(context -> toggleCulling()))
+                    .then(ClientCommands.literal("meshing")
+                            .executes(context -> toggleMeshing())));
+            benchmark.then(ClientCommands.literal("status")
+                    .executes(context -> showStatus()));
+
+            dispatcher.register(mcrust);
+
+            ClientTickEvents.END_CLIENT_TICK.register(client -> recordFrame(client));
+        });
 
     private static int startBenchmark(Minecraft client, int durationSeconds) {
         if (session != null && session.running) {
