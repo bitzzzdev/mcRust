@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,9 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * on the server thread and is unaffected by this client-side mixin (this mixin
  * only loads in the client environment).
  *
- * <p>Position is read through {@link BlockEntity#getPos()} rather than a
- * shadowed field, because Minecraft 26.3 does not expose a {@code pos} field
- * on {@link BlockEntity}.
+ * <p>Position is read through the {@code blockPosition()} invoker rather than a
+ * shadowed field, because Minecraft 26.3 does not expose a {@code pos} field or
+ * a {@code getPos()} method on {@link BlockEntity}.
  */
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityIdleMixin {
@@ -31,6 +32,9 @@ public abstract class BlockEntityIdleMixin {
     private static final double IDLE_DISTANCE_BLOCKS = 64.0;
     private static final double IDLE_DISTANCE_SQ = IDLE_DISTANCE_BLOCKS * IDLE_DISTANCE_BLOCKS;
 
+    @Invoker("blockPosition")
+    abstract BlockPos mcRust$getPos();
+
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void mcRust$skipIdleTick(CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -38,7 +42,7 @@ public abstract class BlockEntityIdleMixin {
             return;
         }
 
-        BlockPos pos = ((BlockEntity) (Object) this).getPos();
+        BlockPos pos = mcRust$getPos();
         // BlockPos is at the corner of the block; add 0.5 for the centre.
         double dx = pos.getX() + 0.5 - minecraft.player.getX();
         double dy = pos.getY() + 0.5 - minecraft.player.getY();
