@@ -7,3 +7,6 @@ pluginManagement {
 }
 
 rootProject.name = "mcRust"
+
+include 'mcRust-engine'
+include 'mcRust-tester'

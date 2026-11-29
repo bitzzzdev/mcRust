@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mcrust-tester",
+  "version": "${version}",
+  "name": "mcRust Tester",
+  "description": "mcRust benchmarking mod - per-tick FPS testing with optimization toggles for Minecraft 26.3",
+  "authors": ["Dev Borah"],
+  "contact": {
+    "sources": "https://github.com/bitzzdev/mcRust",
+    "email": "bitzzdev@gmail.com"
+  },
+  "license": "Custom",
+  "icon": "assets/mcrust/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "dev.bitzz.mcrusttester.BenchmarkMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "mcrust-engine": "*"
+  }
+}
