@@ -73,6 +73,7 @@ public class BenchmarkMod implements ClientModInitializer {
 
             ClientTickEvents.END_CLIENT_TICK.register(client -> recordFrame(client));
         });
+    }
 
     private static int startBenchmark(Minecraft client, int durationSeconds) {
         if (session != null && session.running) {
