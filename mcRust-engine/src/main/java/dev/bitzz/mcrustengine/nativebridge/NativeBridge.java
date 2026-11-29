@@ -42,20 +42,20 @@ public class NativeBridge {
             Optional<MemorySegment> dotSym = lookup.find("mcrust_vec3_dot");
 
             if (getVersionSym.isPresent() && meshSym.isPresent()) {
-                handleGetVersion = linker.downlinkHandle(
+                handleGetVersion = linker.downcallHandle(
                         getVersionSym.get(),
                         FunctionDescriptor.of(ValueLayout.JAVA_INT)
                 );
 
                 if (initSym.isPresent()) {
-                    handleInit = linker.downlinkHandle(
+                    handleInit = linker.downcallHandle(
                             initSym.get(),
                             FunctionDescriptor.of(ValueLayout.JAVA_INT)
                     );
                     int initRes = (int) handleInit.invokeExact();
                 }
 
-                handleMeshChunkSection = linker.downlinkHandle(
+                handleMeshChunkSection = linker.downcallHandle(
                         meshSym.get(),
                         FunctionDescriptor.of(
                                 ValueLayout.JAVA_INT,
@@ -66,7 +66,7 @@ public class NativeBridge {
                 );
 
                 if (cullSym.isPresent()) {
-                    handleCullAabbBatch = linker.downlinkHandle(
+                    handleCullAabbBatch = linker.downcallHandle(
                             cullSym.get(),
                             FunctionDescriptor.of(
                                     ValueLayout.JAVA_INT,
@@ -79,7 +79,7 @@ public class NativeBridge {
                 }
 
                 if (dotSym.isPresent()) {
-                    handleVec3Dot = linker.downlinkHandle(
+                    handleVec3Dot = linker.downcallHandle(
                             dotSym.get(),
                             FunctionDescriptor.of(
                                     ValueLayout.JAVA_FLOAT,
