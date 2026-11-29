@@ -30,7 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native mesher leaf culling (adapted from Horizon): 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces.
 - Persistent native vertex arena (adapted from Horizon): `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead.
 - SSE2-accelerated solid-block detection (beyond Horizon): each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared with `_mm_cmpeq_epi8`; solid blocks processed via bitmask iteration, skipping air blocks in batches.
-- Client-side block entity idle tick skipping (adapted from Horizon): mixin on `BlockEntity.tick()` cancels the tick when no player is within 64 blocks; server-side behaviour unaffected (client environment only). Position read via `BlockEntity.getPos()`.
 - Client-side particle idle tick skipping (adapted from Horizon): mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas.
 - Vanilla-compatible benchmark datapack: `src/main/data/mcrust/data/mcrust/functions/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement, so controlled FPS tests can run on vanilla Minecraft too. Standalone datapack also available under `datapacks/mcrust_benchmark/`.
 
