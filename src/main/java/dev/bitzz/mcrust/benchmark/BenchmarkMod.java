@@ -4,9 +4,7 @@ import dev.bitzz.mcrust.nativebridge.NativeBridge;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.commands.CommandBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -50,13 +48,13 @@ public class BenchmarkMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
-            ClientCommands.CommandBuilder<FabricClientCommandSource> mcrust = ClientCommands.literal("mcrust");
-            ClientCommands.CommandBuilder<FabricClientCommandSource> benchmark = mcrust.then(ClientCommands.literal("benchmark"));
+            var mcrust = ClientCommands.literal("mcrust");
+            var benchmark = mcrust.then(ClientCommands.literal("benchmark"));
 
             benchmark.then(ClientCommands.literal("start")
                     .then(ClientCommands.literal("seconds")
-                            .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)))
-                    .executes(context -> startBenchmark(context, DEFAULT_DURATION_SECONDS)));
+                            .executes(context -> startBenchmark(DEFAULT_DURATION_SECONDS)))
+                    .executes(context -> startBenchmark(DEFAULT_DURATION_SECONDS)));
             benchmark.then(ClientCommands.literal("stop")
                     .executes(context -> stopBenchmark()));
             benchmark.then(ClientCommands.literal("toggle")
@@ -75,9 +73,12 @@ public class BenchmarkMod implements ClientModInitializer {
         });
     }
 
-    private static int startBenchmark(Minecraft client, int durationSeconds) {
+    private static int startBenchmark(int durationSeconds) {
+        Minecraft client = Minecraft.getInstance();
         if (session != null && session.running) {
-            client.player.sendSystemMessage(Component.literal("mcRust: benchmark already running. Use /mcrust benchmark stop."));
+            if (client.player != null) {
+                client.player.sendSystemMessage(Component.literal("mcRust: benchmark already running. Use /mcrust benchmark stop."));
+            }
             return 0;
         }
 
@@ -97,45 +98,48 @@ public class BenchmarkMod implements ClientModInitializer {
     }
 
     private static int stopBenchmark() {
+        Minecraft client = Minecraft.getInstance();
         if (session == null || !session.running) {
+            if (client.player != null) {
+                client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
+            }
             return 0;
         }
         session.finish();
         session = null;
+        if (client.player != null) {
+            client.player.sendSystemMessage(Component.literal("mcRust: benchmark stopped."));
+        }
         return 1;
     }
 
     private static int toggleNative() {
-        boolean wasAvailable = NativeBridge.isAvailable();
-        // NativeBridge doesn't expose a toggle; we record the intent in the session.
+        Minecraft client = Minecraft.getInstance();
         if (session != null && session.running) {
             session.nativeEnabled = !session.nativeEnabled;
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal(
                         String.format(Locale.ROOT, "mcRust: native engine %s for this benchmark",
                                 session.nativeEnabled ? "enabled" : "disabled")));
             }
         } else {
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal(
-                        "mcRust: no benchmark running. Native engine currently: " + wasAvailable));
+                        "mcRust: no benchmark running. Native engine currently: " + NativeBridge.isAvailable()));
             }
         }
         return 1;
     }
 
     private static int toggleCulling() {
+        Minecraft client = Minecraft.getInstance();
         if (session != null && session.running) {
             session.cullingEnabled = !session.cullingEnabled;
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal(
                         "mcRust: entity culling " + (session.cullingEnabled ? "enabled" : "disabled")));
             }
         } else {
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
             }
@@ -144,15 +148,14 @@ public class BenchmarkMod implements ClientModInitializer {
     }
 
     private static int toggleMeshing() {
+        Minecraft client = Minecraft.getInstance();
         if (session != null && session.running) {
             session.meshingEnabled = !session.meshingEnabled;
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal(
                         "mcRust: chunk meshing " + (session.meshingEnabled ? "enabled" : "disabled")));
             }
         } else {
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
             }
@@ -161,14 +164,13 @@ public class BenchmarkMod implements ClientModInitializer {
     }
 
     private static int showStatus() {
+        Minecraft client = Minecraft.getInstance();
         if (session == null || !session.running) {
-            Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
             }
             return 0;
         }
-        Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
             client.player.sendSystemMessage(Component.literal(
                     String.format(Locale.ROOT, "mcRust: benchmark running - %d/%d ticks, native=%b, culling=%b, meshing=%b",
@@ -237,9 +239,11 @@ public class BenchmarkMod implements ClientModInitializer {
                         writer.newLine();
                     }
                 }
-                client.player.sendSystemMessage(Component.literal(
-                        String.format(Locale.ROOT, "mcRust: benchmark finished, %d samples written to %s",
-                                frames.size(), outFile)));
+                if (client.player != null) {
+                    client.player.sendSystemMessage(Component.literal(
+                            String.format(Locale.ROOT, "mcRust: benchmark finished, %d samples written to %s",
+                                    frames.size(), outFile)));
+                }
             } catch (IOException e) {
                 if (client.player != null) {
                     client.player.sendSystemMessage(Component.literal("mcRust: failed to write benchmark CSV: " + e.getMessage()));
