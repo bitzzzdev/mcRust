@@ -1,6 +1,5 @@
 package dev.bitzz.mcrusttester;
 
-import dev.bitzz.mcrustengine.nativebridge.NativeBridge;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -18,6 +17,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Client-side benchmarking mod for mcRust.
+ *
+ * Provides /mcrust benchmark commands for timed FPS testing with
+ * per-tick FPS sampling. Works standalone without mcRust-engine.
+ *
+ * Commands:
+ *   /mcrust benchmark start <seconds> - run a timed benchmark
+ *   /mcrust benchmark stop            - end a benchmark early
+ *   /mcrust benchmark status          - show current benchmark state
+ *   /mcrust benchmark                 - default 30-second benchmark
+ *
+ * Results written to config/mcrust/benchmark-<timestamp>.csv
+ * for A/B comparison across configurations (vanilla, modded, Vulkan, etc.).
+ */
 public class BenchmarkMod implements ClientModInitializer {
     private static final int TICKS_PER_SECOND = 20;
     private static final int DEFAULT_DURATION_SECONDS = 30;
@@ -35,13 +49,6 @@ public class BenchmarkMod implements ClientModInitializer {
                     .executes(context -> startBenchmark(DEFAULT_DURATION_SECONDS)));
             benchmark.then(ClientCommands.literal("stop")
                     .executes(context -> stopBenchmark()));
-            benchmark.then(ClientCommands.literal("toggle")
-                    .then(ClientCommands.literal("native")
-                            .executes(context -> toggleNative()))
-                    .then(ClientCommands.literal("culling")
-                            .executes(context -> toggleCulling()))
-                    .then(ClientCommands.literal("meshing")
-                            .executes(context -> toggleMeshing())));
             benchmark.then(ClientCommands.literal("status")
                     .executes(context -> showStatus()));
 
@@ -70,8 +77,8 @@ public class BenchmarkMod implements ClientModInitializer {
         session.running = true;
 
         client.player.sendSystemMessage(Component.literal(
-                String.format(Locale.ROOT, "mcRust: benchmark started (%d seconds, %d ticks). Native: %b",
-                        durationSeconds, totalTicks, NativeBridge.isAvailable())));
+                String.format(Locale.ROOT, "mcRust: benchmark started (%d seconds, %d ticks). Native: unavailable",
+                        durationSeconds, totalTicks)));
         return 1;
     }
 
@@ -91,56 +98,6 @@ public class BenchmarkMod implements ClientModInitializer {
         return 1;
     }
 
-    private static int toggleNative() {
-        Minecraft client = Minecraft.getInstance();
-        if (session != null && session.running) {
-            session.nativeEnabled = !session.nativeEnabled;
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal(
-                        String.format(Locale.ROOT, "mcRust: native engine %s for this benchmark",
-                                session.nativeEnabled ? "enabled" : "disabled")));
-            }
-        } else {
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal(
-                        "mcRust: no benchmark running. Native engine currently: " + NativeBridge.isAvailable()));
-            }
-        }
-        return 1;
-    }
-
-    private static int toggleCulling() {
-        Minecraft client = Minecraft.getInstance();
-        if (session != null && session.running) {
-            session.cullingEnabled = !session.cullingEnabled;
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal(
-                        "mcRust: entity culling " + (session.cullingEnabled ? "enabled" : "disabled")));
-            }
-        } else {
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
-            }
-        }
-        return 1;
-    }
-
-    private static int toggleMeshing() {
-        Minecraft client = Minecraft.getInstance();
-        if (session != null && session.running) {
-            session.meshingEnabled = !session.meshingEnabled;
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal(
-                        "mcRust: chunk meshing " + (session.meshingEnabled ? "enabled" : "disabled")));
-            }
-        } else {
-            if (client.player != null) {
-                client.player.sendSystemMessage(Component.literal("mcRust: no benchmark running."));
-            }
-        }
-        return 1;
-    }
-
     private static int showStatus() {
         Minecraft client = Minecraft.getInstance();
         if (session == null || !session.running) {
@@ -151,13 +108,15 @@ public class BenchmarkMod implements ClientModInitializer {
         }
         if (client.player != null) {
             client.player.sendSystemMessage(Component.literal(
-                    String.format(Locale.ROOT, "mcRust: benchmark running - %d/%d ticks, native=%b, culling=%b, meshing=%b",
-                            session.ticksElapsed, session.totalTicks, session.nativeEnabled,
-                            session.cullingEnabled, session.meshingEnabled)));
+                    String.format(Locale.ROOT, "mcRust: benchmark running - %d/%d ticks",
+                            session.ticksElapsed, session.totalTicks)));
         }
         return 1;
     }
 
+    /**
+     * Records one frame of benchmark data. Called from the client tick loop.
+     */
     static void recordFrame(Minecraft client) {
         if (session == null || !session.running) {
             return;
@@ -175,6 +134,9 @@ public class BenchmarkMod implements ClientModInitializer {
         }
     }
 
+    /**
+     * Holds one benchmark run's state and writes the CSV when finished.
+     */
     private static final class BenchmarkSession {
         private final int totalTicks;
         private final long startTimeMs;
@@ -182,9 +144,6 @@ public class BenchmarkMod implements ClientModInitializer {
 
         private boolean running = false;
         private int ticksElapsed = 0;
-        private boolean nativeEnabled = NativeBridge.isAvailable();
-        private boolean cullingEnabled = true;
-        private boolean meshingEnabled = true;
 
         BenchmarkSession(int totalTicks) {
             this.totalTicks = totalTicks;
@@ -203,11 +162,10 @@ public class BenchmarkMod implements ClientModInitializer {
                 Files.createDirectories(outDir);
                 Path outFile = outDir.resolve("benchmark-" + startTimeMs + ".csv");
                 try (BufferedWriter writer = Files.newBufferedWriter(outFile, StandardCharsets.UTF_8)) {
-                    writer.write("timestamp_ms,fps,native_enabled,culling_enabled,meshing_enabled");
+                    writer.write("timestamp_ms,fps");
                     writer.newLine();
                     for (FrameSample sample : frames) {
-                        writer.write(String.format(Locale.ROOT, "%d,%d,%b,%b,%b",
-                                sample.timestampMs, sample.fps, nativeEnabled, cullingEnabled, meshingEnabled));
+                        writer.write(String.format(Locale.ROOT, "%d,%d", sample.timestampMs, sample.fps));
                         writer.newLine();
                     }
                 }
@@ -224,6 +182,7 @@ public class BenchmarkMod implements ClientModInitializer {
         }
     }
 
+    /** Single frame sample: timestamp, FPS. */
     private static final class FrameSample {
         final long timestampMs;
         final int fps;
