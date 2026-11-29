@@ -1,6 +1,6 @@
 {
   "pack": {
-    "pack_format": 48,
-    "description": "mcRust FPS Benchmark - Vanilla-compatible controlled benchmark environment"
+    "pack_format": 121,
+    "description": "mcRust FPS Benchmark - Vanilla-compatible controlled benchmark environment for Minecraft 26.3"
   }
 }
