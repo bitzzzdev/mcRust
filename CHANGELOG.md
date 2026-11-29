@@ -8,8 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `/mcrust fpstest` client command: repeatable FPS benchmark that announces a fixed seed, moves the player along one fixed path, samples FPS/timestamp/coordinates every client tick, and writes results to `config/mcrust/fps-benchmark-<timestamp>.csv` so results can be compared across configurations (vanilla, modded, Vulkan, etc.).
-- Client initializer (`McRustClient`) registering the `/mcrust fpstest` command and driving the per-tick benchmark loop via `ClientTickEvents.END_CLIENT_TICK`.
 - Native batched entity culling pre-pass wired into the Minecraft 26.3 entity extraction loop: all renderable entity culling boxes are tested in one native SIMD batch call per frame instead of one scalar test per entity.
 - `LevelExtractorMixin` and `EntityRendererInvoker` mixins that replicate the exact vanilla culling box and partial tick per entity, so a native "outside" verdict can only skip work vanilla would also reject.
 - Integration design documentation in `docs/architecture/native-entity-culling.md`.
@@ -37,8 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vanilla-compatible benchmark datapack: `src/main/data/mcrust/data/mcrust/functions/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement, so controlled FPS tests can run on vanilla Minecraft too. Standalone datapack also available under `datapacks/mcrust_benchmark/`.
 
 ### Fixed
-- FPS benchmark crash when player disconnects mid-session: `BenchmarkSession.finish()` now guards `client.player != null` before sending the completion chat message.
-- FPS benchmark command compilation for Minecraft 26.3: `ClientCommands.literal` (not `ClientCommandManager`), `Minecraft.getFps()` (not `getCurrentFps()`), `gameDirectory.toPath().resolve()` (not `File.resolve()`).
 - Client-only mixins now live in the `client` section of `mcrust.mixins.json`, so installing the mod on a dedicated server no longer attempts to load client rendering classes.
 - The frustum plane cache refreshes when vanilla `Frustum.set(Frustum)` swaps in another frustum's matrix, preventing stale-plane culling verdicts after frustum reuse.
 - `FrustumCullingBridge` copies plane and box arrays to native memory with bulk `MemorySegment.copy` instead of per-float writes.

@@ -17,9 +17,6 @@
   "entrypoints": {
     "main": [
       "dev.bitzz.mcrust.McRust"
-    ],
-    "client": [
-      "dev.bitzz.mcrust.client.McRustClient"
     ]
   },
   "mixins": [
