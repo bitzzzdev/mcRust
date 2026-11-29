@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project Panama Foreign Function & Memory (FFM) bridge targeting Java 25 and Minecraft 26.3 Wilderness Bound.
 - Dynamic native library unpacker and loader with automatic operating system and CPU architecture detection.
 - Bundled pre-compiled Linux x86_64 native library (`libmcrust_native.so`) in mod resources.
+- Benchmark mod (`BenchmarkMod`): `/mcrust benchmark` commands for timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-&lt;timestamp&gt;.csv` for A/B comparison across configurations.
 - Automated JUnit 5 integration test suite covering Panama FFM linkage, chunk meshing, and frustum culling.
 - Automated performance benchmark suite (`BenchmarkRunner`) measuring downcall latency, mesher throughput, and culling speed.
 - Empirical performance benchmark documentation (`docs/benchmarks/performance-benchmarks.md`).

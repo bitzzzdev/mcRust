@@ -17,6 +17,7 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 - **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas. Adapted from Horizon's particle optimisation.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
+- **Benchmark Mod**: `/mcrust benchmark` commands provide timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-&lt;timestamp&gt;.csv` for A/B comparison across configurations.
 - **Vanilla-Compatible Benchmark Datapack**: `datapacks/mcrust_benchmark/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement (+0.5 blocks/X per tick) with tick counting. Use it on vanilla Minecraft for cross-configuration FPS comparison.
 
 ---
@@ -46,6 +47,21 @@ Run the same controlled path test on vanilla Minecraft (no mod required):
 5. Run `/function mcrust:benchmark_stop` to end and see the tick count.
 
 Compare results across vanilla, modded, and Vulkan configurations using the same world seed and starting area.
+
+### Benchmark Mod (`/mcrust benchmark`)
+
+Run a timed benchmark with per-tick FPS sampling and toggleable optimizations:
+
+1. Stand where you want the benchmark to begin and run `/mcrust benchmark start <seconds>` (default 30 seconds).
+2. mcRust samples FPS every client tick and writes results to `config/mcrust/benchmark-<timestamp>.csv`.
+3. Toggle optimizations mid-benchmark to compare:
+   - `/mcrust benchmark toggle native` - native engine on/off
+   - `/mcrust benchmark toggle culling` - entity culling on/off
+   - `/mcrust benchmark toggle meshing` - chunk meshing on/off
+4. Run `/mcrust benchmark stop` to end early, or wait for the duration to complete.
+5. Run `/mcrust benchmark status` to check progress.
+
+Compare the CSV across configurations (native on/off, vanilla, modded, Vulkan) using the same world seed and starting area.
 
 ---
 

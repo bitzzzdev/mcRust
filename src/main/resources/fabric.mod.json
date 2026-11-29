@@ -17,6 +17,9 @@
   "entrypoints": {
     "main": [
       "dev.bitzz.mcrust.McRust"
+    ],
+    "client": [
+      "dev.bitzz.mcrust.benchmark.BenchmarkMod"
     ]
   },
   "mixins": [
