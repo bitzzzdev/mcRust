@@ -75,9 +75,12 @@ jobs:
       - name: Build Mod with Loom
         run: ./gradlew build --no-daemon
 
-      - name: Upload Built Mod Jar
+      - name: Upload Built Mod Jars
         uses: actions/upload-artifact@v4
         with:
-          name: mcRust-mod-jar
-          path: build/libs/*.jar
+          name: mcRust-mod-jars
+          path: |
+            build/libs/*.jar
+            mcRust-engine/build/libs/*.jar
+            mcRust-tester/build/libs/*.jar
           if-no-files-found: error
