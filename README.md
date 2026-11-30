@@ -48,20 +48,34 @@ Run the same controlled path test on vanilla Minecraft (no mod required):
 
 Compare results across vanilla, modded, and Vulkan configurations using the same world seed and starting area.
 
+### Benchmark Results
+
+mcRust performance varies significantly by graphics API. Benchmarks ran for 30 seconds (600 ticks) on a fixed path:
+
+| Configuration | Avg FPS | Min | Max | vs Vanilla Same API |
+|---|---|---|---|---|
+| mods+vulkan | 51.39 | 36 | 60 | +23% |
+| nomods+vulkan | 41.78 | 34 | 54 | baseline |
+| nomods+opengl | 42.11 | 29 | 54 | baseline |
+| mods+opengl | 38.86 | 30 | 48 | -7.8% |
+
+**Key finding:** mcRust improves FPS by 23% on Vulkan but reduces FPS by 7.8% on OpenGL. Vanilla performs identically on both APIs (~42 FPS), confirming the difference is caused by mcRust's interaction with each graphics API, not the benchmark methodology.
+
+**Recommendation:** Use mcRust-engine with Vulkan. On OpenGL, vanilla performs better—do not install mcRust-engine if you run OpenGL.
+
+See [docs/architecture/ADR-001-benchmark-results.md](docs/architecture/ADR-001-benchmark-results.md) for the full architecture decision record.
+
 ### Benchmark Mod (`/mcrust benchmark`)
 
-Run a timed benchmark with per-tick FPS sampling and toggleable optimizations:
+Run a timed benchmark with per-tick FPS sampling:
 
 1. Stand where you want the benchmark to begin and run `/mcrust benchmark start <seconds>` (default 30 seconds).
-2. mcRust samples FPS every client tick and writes results to `config/mcrust/benchmark-<timestamp>.csv`.
-3. Toggle optimizations mid-benchmark to compare:
-   - `/mcrust benchmark toggle native` - native engine on/off
-   - `/mcrust benchmark toggle culling` - entity culling on/off
-   - `/mcrust benchmark toggle meshing` - chunk meshing on/off
+2. mcRust moves the player forward 0.1 blocks per tick along a fixed path and samples FPS every tick.
+3. Results are written to `config/mcrust/benchmark-<timestamp>.csv`.
 4. Run `/mcrust benchmark stop` to end early, or wait for the duration to complete.
 5. Run `/mcrust benchmark status` to check progress.
 
-Compare the CSV across configurations (native on/off, vanilla, modded, Vulkan) using the same world seed and starting area.
+Compare the CSV across configurations (vanilla, modded, Vulkan, OpenGL) using the same world seed and starting area.
 
 ---
 
