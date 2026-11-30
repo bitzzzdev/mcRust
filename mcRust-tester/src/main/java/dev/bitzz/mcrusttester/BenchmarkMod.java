@@ -31,6 +31,10 @@ import java.util.Locale;
  *
  * Results written to config/mcrust/benchmark-<timestamp>.csv
  * for A/B comparison across configurations (vanilla, modded, Vulkan, etc.).
+ *
+ * During the benchmark the player walks forward along a deterministic
+ * straight path (0.1 blocks per tick, ~2 blocks/sec) and jumps every
+ * 10 ticks, so results are reproducible across configurations.
  */
 public class BenchmarkMod implements ClientModInitializer {
     private static final int TICKS_PER_SECOND = 20;
@@ -54,7 +58,7 @@ public class BenchmarkMod implements ClientModInitializer {
 
             dispatcher.register(mcrust);
 
-            ClientTickEvents.END_CLIENT_TICK.register(client -> recordFrame(client));
+            ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
         });
     }
 
@@ -115,10 +119,17 @@ public class BenchmarkMod implements ClientModInitializer {
     }
 
     /**
-     * Records one frame of benchmark data. Called from the client tick loop.
+     * Called every client tick while a benchmark is running. Moves the player
+     * forward along a deterministic straight path and jumps periodically so the
+     * path is identical every run.
      */
-    static void recordFrame(Minecraft client) {
+    static void tick(Minecraft client) {
         if (session == null || !session.running) {
+            return;
+        }
+
+        Player player = client.player;
+        if (player == null) {
             return;
         }
 
@@ -127,6 +138,16 @@ public class BenchmarkMod implements ClientModInitializer {
 
         session.frames.add(new FrameSample(timestampMs, fps));
         session.ticksElapsed++;
+
+        // Walk forward 0.1 blocks per tick (~2 blocks/sec) along X axis.
+        // This is deterministic: same starting position, same direction,
+        // same distance every run.
+        player.setPos(player.getX() + 0.1, player.getY(), player.getZ());
+
+        // Jump every 10 ticks so the path includes vertical movement.
+        if (session.ticksElapsed % 10 == 0 && player.onGround()) {
+            player.jump();
+        }
 
         if (session.ticksElapsed >= session.totalTicks) {
             session.finish();
