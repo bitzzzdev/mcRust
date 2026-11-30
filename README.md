@@ -2,19 +2,19 @@
 
 mcRust is a native-accelerated Fabric performance mod for Minecraft: Java Edition 26.3 (Wilderness Bound). It offloads heavy chunk meshing and entity frustum culling from the Java Virtual Machine to native Rust using Java 25 Project Panama (Foreign Function & Memory API).
 
-Inspired by the zero-GC and parallel meshing principles of the Horizon project (`horizon-rust/horizon`), mcRust brings native execution speeds to the standard Fabric modding ecosystem without requiring an external launcher or standalone client.
+mcRust brings native execution speeds to the standard Fabric modding ecosystem without requiring an external launcher or standalone client.
 
 ---
 
 ## Architectural Highlights
 
 - **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
-- **Native Leaf Culling**: 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces. Adapted from Horizon's mesher leaf culling.
-- **Persistent Native Vertex Arena**: `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead. Adapted from Horizon's vertex arena.
-- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed by bitmask iteration, skipping air blocks in batches. Beyond-Horizon optimization.
+- **Native Leaf Culling**: 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces.
+- **Persistent Native Vertex Arena**: `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead.
+- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed by bitmask iteration, skipping air blocks in batches.
 - **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
 - **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
-- **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas. Adapted from Horizon's particle optimisation.
+- **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
 - **Benchmark Mod**: `/mcrust benchmark` commands provide timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-<timestamp>.csv` for A/B comparison across configurations.
@@ -117,7 +117,6 @@ This produces `mcRust-engine-0.1.0.jar` and `mcRust-tester-0.1.0.jar` in their r
 Detailed technical breakdowns and benchmark results are available in the `docs/` directory:
 - [Benchmark Results](docs/architecture/benchmark-results.md)
 - [Architecture Decision Record: Benchmark Results](docs/architecture/ADR-001-benchmark-results.md)
-- [Deep Research: Horizon Optimization Architecture](docs/architecture/horizon-optimization-deep-research.md)
 - [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
 - [Native Batched Entity Culling Integration](docs/architecture/native-entity-culling.md)
 

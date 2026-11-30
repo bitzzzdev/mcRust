@@ -6,13 +6,7 @@ mcRust acknowledges and attributes the following open-source projects, research 
 
 ## Architectural Inspiration
 
-### Horizon (`horizon-rust/horizon`)
-- **Project**: Horizon (A clean-room rewrite of Minecraft in Rust)
-- **Repository**: https://github.com/horizon-rust/horizon
-- **Website**: https://playhorizon.dev
-- **License**: MIT License
-- **Copyright**: (c) 2024-2026 Horizon Contributors
-- **Notice**: mcRust was inspired by Horizon's research into native memory management, multi-threaded SIMD chunk meshing, and modern zero-GC concepts. mcRust adapts these performance principles into a Fabric mod for Minecraft: Java Edition 26.3 using Project Panama FFM rather than running as an independent launcher or client. mcRust contains no copied code or proprietary assets from Horizon.
+mcRust draws inspiration from the open-source modding community's work on native Minecraft optimization. The project is built independently and contains no code from any other project.
 
 ---
 

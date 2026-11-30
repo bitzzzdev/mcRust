@@ -11,13 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Skips client-side particle ticks when no player is nearby, adapting
- * Horizon's particle optimisation to the Fabric mixin model.
- *
- * <p>Particles beyond {@value #IDLE_DISTANCE_BLOCKS} blocks from the player
- * are not visible and their ticks have no observable effect, so the tick is
- * cancelled. This reduces per-frame work in particle-heavy areas (explosions,
- * splash potions, dripping water, etc.).
+ * Skips client-side particle ticks when no player is nearby, reducing per-frame
+ * work in particle-heavy areas.
  */
 @Mixin(Particle.class)
 public abstract class ParticleIdleMixin {

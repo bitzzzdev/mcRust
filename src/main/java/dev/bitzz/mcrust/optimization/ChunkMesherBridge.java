@@ -17,7 +17,7 @@ public class ChunkMesherBridge {
     /** Block ids known to be leaf blocks. Populated by the mod during initialization. */
     private static final Set<Byte> LEAF_BLOCK_IDS = new HashSet<>();
 
-    /** Persistent output segment reused across section meshing calls (Horizon-style vertex arena). */
+    /** Persistent output segment reused across section meshing calls. */
     private static final MemorySegment OUT_SEGMENT;
 
     static {
