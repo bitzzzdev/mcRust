@@ -144,11 +144,6 @@ public class BenchmarkMod implements ClientModInitializer {
         // same distance every run.
         player.setPos(player.getX() + 0.1, player.getY(), player.getZ());
 
-        // Jump every 10 ticks so the path includes vertical movement.
-        if (session.ticksElapsed % 10 == 0 && player.onGround()) {
-            player.jump();
-        }
-
         if (session.ticksElapsed >= session.totalTicks) {
             session.finish();
             session = null;
