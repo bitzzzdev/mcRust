@@ -15,14 +15,18 @@ mcRust is a native Rust optimization mod for Minecraft 26.3 that offloads chunk 
 
 Each benchmark ran for 30 seconds (600 ticks at 20 TPS), sampling FPS every client tick. The player moved along a fixed straight path during each test for comparability.
 
+Hardware tested on: AMD PRO A6-7350B R5 (2 cores @ 3.00 GHz), 3.71 GiB RAM, Arch Linux, Minecraft 26.3.
+
 ## Benchmark results
 
 | Configuration | Avg FPS | Min FPS | Max FPS | Samples |
 |---|---|---|---|---|
-| mods+vulkan | 51.39 | 36 | 60 | 600 |
-| nomods+opengl | 42.11 | 29 | 54 | 600 |
-| nomods+vulkan | 41.78 | 34 | 54 | 600 |
-| mods+opengl | 38.86 | 30 | 48 | 600 |
+| mods+vulkan | 51.48 | 36 | 60 | 599 |
+| nomods+opengl | 42.18 | 29 | 54 | 599 |
+| nomods+vulkan | 41.85 | 34 | 54 | 599 |
+| mods+opengl | 38.92 | 30 | 48 | 599 |
+
+Full data: see `docs/architecture/benchmark-results.md` and `benchmarks/` directory.
 
 ## Decision
 

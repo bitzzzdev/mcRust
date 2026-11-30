@@ -11,59 +11,48 @@ Inspired by the zero-GC and parallel meshing principles of the Horizon project (
 - **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
 - **Native Leaf Culling**: 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces. Adapted from Horizon's mesher leaf culling.
 - **Persistent Native Vertex Arena**: `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead. Adapted from Horizon's vertex arena.
-- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed via bitmask iteration, skipping air blocks in batches. Beyond-Horizon optimization.
+- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed by bitmask iteration, skipping air blocks in batches. Beyond-Horizon optimization.
 - **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
 - **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
 - **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas. Adapted from Horizon's particle optimisation.
 - **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
 - **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
-- **Benchmark Mod**: `/mcrust benchmark` commands provide timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-&lt;timestamp&gt;.csv` for A/B comparison across configurations.
+- **Benchmark Mod**: `/mcrust benchmark` commands provide timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-<timestamp>.csv` for A/B comparison across configurations.
 - **Vanilla-Compatible Benchmark Datapack**: `datapacks/mcrust_benchmark/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement (+0.5 blocks/X per tick) with tick counting. Use it on vanilla Minecraft for cross-configuration FPS comparison.
 
 ---
 
-## Technical Specifications
+## Two Separate Mod JARs
 
-| Component | Target Version |
+mcRust ships as two independent Fabric mods:
+
+| JAR | Purpose |
 |---|---|
-| Minecraft | 26.3 (Wilderness Bound, Unobfuscated) |
-| Fabric Loader | 0.20.1 |
-| Fabric Loom | 1.19.4 (`net.fabricmc.fabric-loom`) |
-| Fabric API | 0.165.2+26.3 |
-| Java Runtime | Java 25 (Temurin or OpenJDK) |
-| Gradle | 9.8.1 (required by Loom 1.19.4) |
-| Native Rust Core | Rust 2021 / 2024 edition |
+| `mcRust-engine-0.1.0.jar` | Native engine: Panama FFM bridge, SIMD chunk meshing, batched entity culling, frustum culling mixins |
+| `mcRust-tester-0.1.0.jar` | Benchmark client: `/mcrust benchmark` commands for timed FPS testing with per-tick sampling |
+
+Install both for full functionality, or install only `mcRust-engine` if you just want native optimizations without the benchmark command.
 
 ---
 
-### Vanilla-Compatible Benchmark Datapack
+## Benchmark Results
 
-Run the same controlled path test on vanilla Minecraft (no mod required):
+mcRust performance varies significantly by graphics API. Benchmarks ran for 30 seconds (600 ticks) on a fixed path on an AMD PRO A6-7350B R5 (2 cores @ 3.00 GHz), 3.71 GiB RAM, Arch Linux:
 
-1. Copy `datapacks/mcrust_benchmark/` into your world's `datapacks/` folder.
-2. Reload datapacks (`/reload`) or restart the world.
-3. Stand where you want the benchmark to begin and run `/function mcrust:benchmark_start`.
-4. The player moves +0.5 blocks along X each tick (same fixed path as before).
-5. Run `/function mcrust:benchmark_stop` to end and see the tick count.
-
-Compare results across vanilla, modded, and Vulkan configurations using the same world seed and starting area.
-
-### Benchmark Results
-
-mcRust performance varies significantly by graphics API. Benchmarks ran for 30 seconds (600 ticks) on a fixed path:
-
-| Configuration | Avg FPS | Min | Max | vs Vanilla Same API |
+| Configuration | Avg FPS | Min FPS | Max FPS | vs Vanilla Same API |
 |---|---|---|---|---|
-| mods+vulkan | 51.39 | 36 | 60 | +23% |
-| nomods+vulkan | 41.78 | 34 | 54 | baseline |
-| nomods+opengl | 42.11 | 29 | 54 | baseline |
-| mods+opengl | 38.86 | 30 | 48 | -7.8% |
+| mods+vulkan | 51.48 | 36 | 60 | +23% |
+| nomods+vulkan | 41.85 | 34 | 54 | baseline |
+| nomods+opengl | 42.18 | 29 | 54 | baseline |
+| mods+opengl | 38.92 | 30 | 48 | -7.8% |
 
 **Key finding:** mcRust improves FPS by 23% on Vulkan but reduces FPS by 7.8% on OpenGL. Vanilla performs identically on both APIs (~42 FPS), confirming the difference is caused by mcRust's interaction with each graphics API, not the benchmark methodology.
 
-**Recommendation:** Use mcRust-engine with Vulkan. On OpenGL, vanilla performs better—do not install mcRust-engine if you run OpenGL.
+**Recommendation:** Use `mcRust-engine` with Vulkan. On OpenGL, vanilla performs better—do not install mcRust-engine if you run OpenGL.
 
 See [docs/architecture/ADR-001-benchmark-results.md](docs/architecture/ADR-001-benchmark-results.md) for the full architecture decision record.
+
+See [docs/architecture/benchmark-results.md](docs/architecture/benchmark-results.md) for full benchmark documentation including device specs.
 
 ### Benchmark Mod (`/mcrust benchmark`)
 
@@ -82,7 +71,8 @@ Compare the CSV across configurations (vanilla, modded, Vulkan, OpenGL) using th
 ## Building
 
 ### Automated CI/CD Pipelines
-This project supports automated builds via GitHub Actions (`.github/workflows/build.yml`) and GitLab CI/CD (`.gitlab-ci.yml`). The pipelines test native Rust crates, stage compiled `.so` binaries, and compile the final Fabric mod jar. Built artifacts are published on every push.
+
+This project supports automated builds via GitHub Actions (`.github/workflows/build.yml`) and GitLab CI/CD (`.gitlab-ci.yml`). The pipelines test native Rust crates, stage compiled `.so` binaries, and compile both Fabric mod jars. Built artifacts are published on every push.
 
 ### Local Development Setup
 
@@ -113,17 +103,20 @@ Prerequisites:
    cp mcrust-native/target/release/libmcrust_native.dylib src/main/resources/natives/macos-x86_64/
    ```
 
-3. Build the mod jar:
+3. Build both mod jars:
    ```bash
    ./gradlew build
    ```
+
+This produces `mcRust-engine-0.1.0.jar` and `mcRust-tester-0.1.0.jar` in their respective `build/libs/` directories.
 
 ---
 
 ## Documentation
 
 Detailed technical breakdowns and benchmark results are available in the `docs/` directory:
-- [Performance Benchmarks: mcRust vs Vanilla](docs/benchmarks/performance-benchmarks.md)
+- [Benchmark Results](docs/architecture/benchmark-results.md)
+- [Architecture Decision Record: Benchmark Results](docs/architecture/ADR-001-benchmark-results.md)
 - [Deep Research: Horizon Optimization Architecture](docs/architecture/horizon-optimization-deep-research.md)
 - [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
 - [Native Batched Entity Culling Integration](docs/architecture/native-entity-culling.md)
