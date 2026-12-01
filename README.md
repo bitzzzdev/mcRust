@@ -134,5 +134,5 @@ This produces `mcRust-engine-0.1.0.jar` and `mcRust-tester-0.1.0.jar` in their r
 Distributed under the mcRust Source-Available and Commercial License. See [LICENSE](LICENSE) for details.
 
 - **Private & Internal Use**: Permitted free of charge for personal and non-commercial development.
-- **Public Modifications**: Any public repository or public distribution must provide prominent attribution to Dev Borah (`bitzzdev`) in the repository README and documentation.
+- **Public Modifications**: Any public repository or public distribution must provide prominent attribution to Dev Borah (`bitzzzdev`) in the repository README and documentation.
 - **Commercial Use**: Requires prior written permission. Contact `bitzzdev@gmail.com` or `bitzzzdev@gmail.com` for commercial licensing terms.
