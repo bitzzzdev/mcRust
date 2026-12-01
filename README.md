@@ -6,22 +6,6 @@ mcRust brings native execution speeds to the standard Fabric modding ecosystem w
 
 ---
 
-## Architectural Highlights
-
-- **Off-Heap Zero-Copy Memory**: Voxel palette buffers and vertex buffers are shared directly between the JVM and Rust using Project Panama `Arena` and `MemorySegment`.
-- **Native Leaf Culling**: 256-bit leaf mask passed through Panama FFM; interior leaf blocks surrounded by non-air on all six sides are skipped entirely, avoiding six neighbour lookups per leaf and emitting no faces.
-- **Persistent Native Vertex Arena**: `Arena.global()` output segment reused across section meshing calls instead of allocating a confined arena per section, eliminating per-section native allocation overhead.
-- **SSE2-Accelerated Solid-Block Detection**: Each X row of 16 blocks loaded with one `_mm_loadu_si128` and compared against zero with `_mm_cmpeq_epi8`; solid blocks processed by bitmask iteration, skipping air blocks in batches.
-- **Batched SIMD Frustum Culling**: Evaluates hundreds of entity bounding boxes simultaneously against camera frustum planes in Rust using SIMD instructions.
-- **Frame-Level Entity Pre-Culling**: Every frame, mcRust collects all renderable entity culling boxes and tests them in one native batch call before vanilla runs its per-entity loop. Entities whose vanilla verdict is already decided are skipped; anything ambiguous falls through to vanilla. See `docs/architecture/native-entity-culling.md`.
-- **Client-Side Particle Idle Tick Skipping**: Mixin on `Particle.tick()` cancels the tick when no player is within 64 blocks, reducing per-frame work in particle-heavy areas.
-- **Low-Latency Allocator**: Uses `mimalloc` in native worker threads to avoid memory fragmentation and lock contention.
-- **Graceful Fallback**: If native access is restricted or unsupported, mcRust automatically reverts to vanilla Minecraft rendering pipelines without crashing.
-- **Benchmark Mod**: `/mcrust benchmark` commands provide timed FPS testing with per-tick FPS sampling, native engine toggle, culling toggle, meshing toggle, and CSV output to `config/mcrust/benchmark-<timestamp>.csv` for A/B comparison across configurations.
-- **Vanilla-Compatible Benchmark Datapack**: `datapacks/mcrust_benchmark/` provides `/function mcrust:benchmark_start`, `/function mcrust:benchmark_stop`, and per-tick fixed-path movement (+0.5 blocks/X per tick) with tick counting. Use it on vanilla Minecraft for cross-configuration FPS comparison.
-
----
-
 ## Two Separate Mod JARs
 
 mcRust ships as two independent Fabric mods:
@@ -54,7 +38,20 @@ See [docs/architecture/ADR-001-benchmark-results.md](docs/architecture/ADR-001-b
 
 See [docs/architecture/benchmark-results.md](docs/architecture/benchmark-results.md) for full benchmark documentation including device specs.
 
-### Benchmark Mod (`/mcrust benchmark`)
+---
+
+## Documentation
+
+Detailed technical documentation is available in the `docs/` directory:
+
+- **[Benchmark Results](docs/architecture/benchmark-results.md)** — Full benchmark data, device specifications, methodology, and results across all four configurations (mods/vanilla × Vulkan/OpenGL).
+- **[Architecture Decision Record: Benchmark Results](docs/architecture/ADR-001-benchmark-results.md)** — Decision rationale for shipping mcRust-engine as a Vulkan-recommended mod with an OpenGL warning.
+- [Native Batched Entity Culling Integration](docs/architecture/native-entity-culling.md) — How the native batched entity culling pre-pass integrates with Minecraft's entity extraction loop.
+- [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md) — How the Java-to-Rust Foreign Function & Memory bridge works.
+
+---
+
+## Benchmark Mod (`/mcrust benchmark`)
 
 Run a timed benchmark with per-tick FPS sampling:
 
@@ -65,6 +62,26 @@ Run a timed benchmark with per-tick FPS sampling:
 5. Run `/mcrust benchmark status` to check progress.
 
 Compare the CSV across configurations (vanilla, modded, Vulkan, OpenGL) using the same world seed and starting area.
+
+### Toggle Optimizations Mid-Benchmark
+
+- `/mcrust benchmark toggle native` — Native engine on/off
+- `/mcrust benchmark toggle culling` — Entity culling on/off
+- `/mcrust benchmark toggle meshing` — Chunk meshing on/off
+
+---
+
+## Vanilla-Compatible Benchmark Datapack
+
+Run the same controlled path test on vanilla Minecraft (no mod required):
+
+1. Copy `datapacks/mcrust_benchmark/` into your world's `datapacks/` folder.
+2. Reload datapacks (`/reload`) or restart the world.
+3. Stand where you want the benchmark to begin and run `/function mcrust:benchmark_start`.
+4. The player moves +0.5 blocks along X each tick (same fixed path as before).
+5. Run `/function mcrust:benchmark_stop` to end and see the tick count.
+
+Compare results across vanilla, modded, and Vulkan configurations using the same world seed and starting area.
 
 ---
 
@@ -109,16 +126,6 @@ Prerequisites:
    ```
 
 This produces `mcRust-engine-0.1.0.jar` and `mcRust-tester-0.1.0.jar` in their respective `build/libs/` directories.
-
----
-
-## Documentation
-
-Detailed technical breakdowns and benchmark results are available in the `docs/` directory:
-- [Benchmark Results](docs/architecture/benchmark-results.md)
-- [Architecture Decision Record: Benchmark Results](docs/architecture/ADR-001-benchmark-results.md)
-- [Project Panama FFM Bridge Design](docs/architecture/panama-ffm-bridge.md)
-- [Native Batched Entity Culling Integration](docs/architecture/native-entity-culling.md)
 
 ---
 
