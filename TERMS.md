@@ -15,7 +15,7 @@ You are granted a non-exclusive, non-transferable right to run, inspect, and mod
 
 ### 2.2 Public Forks and Modifications
 You may publish public forks or modified versions of the Software provided that:
-- Prominent attribution is maintained in the repository README and any associated public documentation: "Based on mcRust by Dev Borah (https://github.com/bitzzdev/mcRust)".
+- Prominent attribution is maintained in the repository README and any associated public documentation: "Based on mcRust by Dev Borah (https://github.com/bitzzzdev/mcRust)".
 - The original copyright and license notice are retained.
 - The repository does not violate the commercial restrictions outlined below.
 
@@ -28,7 +28,7 @@ Commercial use includes:
 - Including the Software in commercial launchers, paid modpacks, or subscription services.
 - Redistributing derivative works under commercial terms.
 
-Commercial licensing inquiries and permission requests must be sent to bitzzdev@gmail.com. Dev Borah reserves the right to charge one-time or periodic licensing fees.
+Commercial licensing inquiries and permission requests must be sent to bitzzdev@gmail.com or bitzzzdev@gmail.com. Dev Borah reserves the right to charge one-time or periodic licensing fees.
 
 ## 4. Third-Party Software and Parity
 

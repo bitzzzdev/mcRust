@@ -13,7 +13,7 @@ mcRust is actively maintained for the current stable release of Minecraft: Java 
 
 If you discover a security vulnerability or memory safety issue in mcRust (including in the native Rust library or the Java FFM bridge), please report it privately:
 
-- Contact email: bitzzdev@gmail.com
+- Contact email: bitzzdev@gmail.com or bitzzzdev@gmail.com
 - Subject line: "[SECURITY] mcRust Vulnerability Report"
 
 Please do not open public GitHub or GitLab issues for sensitive security vulnerabilities.

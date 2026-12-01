@@ -8,8 +8,8 @@
     "Dev Borah"
   ],
   "contact": {
-    "sources": "https://github.com/bitzzdev/mcRust",
-    "email": "bitzzdev@gmail.com"
+    "sources": "https://github.com/bitzzzdev/mcRust",
+    "email": ["bitzzdev@gmail.com", "bitzzzdev@gmail.com"]
   },
   "license": "Custom",
   "icon": "assets/mcrust/icon.png",

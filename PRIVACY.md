@@ -23,4 +23,4 @@ No local files or game state data are transmitted across the internet.
 ## 3. Contact
 
 For questions regarding this privacy policy, contact:
-bitzzdev@gmail.com
+bitzzdev@gmail.com or bitzzzdev@gmail.com
