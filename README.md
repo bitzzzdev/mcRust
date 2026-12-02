@@ -87,48 +87,9 @@ Compare results across vanilla, modded, and Vulkan configurations using the same
 
 ## Building
 
-### Automated CI/CD Pipelines
-
 This project supports automated builds via GitHub Actions (`.github/workflows/build.yml`) and GitLab CI/CD (`.gitlab-ci.yml`). The pipelines test native Rust crates, stage compiled `.so` binaries, and compile both Fabric mod jars. Built artifacts are published on every push.
 
-### Local Development Setup
-
-Prerequisites:
-- JDK 25
-- Rust stable toolchain with Cargo
-- Gradle 9.4+
-
-1. Compile the native Rust library:
-   ```bash
-   cd mcrust-native
-   cargo test
-   cargo build --release
-   ```
-
-2. Copy the compiled shared library to the mod resources:
-   ```bash
-   # On Linux:
-   mkdir -p src/main/resources/natives/linux-x86_64
-   cp mcrust-native/target/release/libmcrust_native.so src/main/resources/natives/linux-x86_64/
-
-   # On Windows:
-   mkdir src\main\resources\natives\windows-x86_64
-   copy mcrust-native\target\release\mcrust_native.dll src\main\resources\natives\windows-x86_64\
-
-   # On macOS:
-   mkdir -p src/main/resources/natives/macos-x86_64
-   cp mcrust-native/target/release/libmcrust_native.dylib src/main/resources/natives/macos-x86_64/
-   ```
-
-3. Build both mod jars:
-   ```bash
-   ./gradlew build
-   ```
-
-This produces `mcRust-engine-0.1.0.jar` and `mcRust-tester-0.1.0.jar` in their respective `build/libs/` directories.
-
----
-
+For local build instructions, see **[docs/build-from-source.md](docs/build-from-source.md)**.
 ## License and Attribution
 
 Distributed under the mcRust Source-Available and Commercial License. See [LICENSE](LICENSE) for details.
